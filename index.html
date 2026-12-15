@@ -1,0 +1,2625 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#060A0E" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>aloosh tv | بث مباشر للقنوات الرياضية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=JetBrains+Mono:wght@400;600&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js"></script>
+  <style>
+    :root {
+      --bg: #060A0E;
+      --bg-elevated: #0B1117;
+      --surface: #0F1720;
+      --surface-variant: #16212E;
+      --surface-elevated: #1C2B3B;
+      --outline: #26384B;
+      --outline-subtle: #192634;
+      --primary: #00E676;
+      --primary-hover: #2BFF95;
+      --on-primary: #002410;
+      --primary-container: rgba(0, 230, 118, 0.14);
+      --secondary: #38BDF8;
+      --secondary-container: rgba(56, 189, 248, 0.14);
+      --tertiary: #FFB74D;
+      --tertiary-container: rgba(255, 183, 77, 0.15);
+      --crimson: #FF3B5C;
+      --crimson-container: rgba(255, 59, 92, 0.16);
+      --bein-purple: #8B5CF6;
+      --text: #F1F5F9;
+      --text-muted: #94A3B8;
+      --text-dim: #64748B;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 20px;
+      --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --shadow-player: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Tajawal', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Stadium ambient background glow */
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      pointer-events: none;
+      z-index: 0;
+      border-radius: 50%;
+    }
+
+    body::before {
+      top: -160px;
+      right: -100px;
+      width: 460px;
+      height: 460px;
+      background: radial-gradient(circle, rgba(0, 230, 118, 0.12) 0%, rgba(0, 230, 118, 0) 70%);
+    }
+
+    body::after {
+      bottom: -180px;
+      left: -120px;
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.08) 0%, rgba(56, 189, 248, 0) 70%);
+    }
+
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--outline);
+      border-radius: 99px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-dim);
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: max(12px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: rgba(15, 23, 32, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--outline-subtle);
+      border-radius: var(--radius-lg);
+      padding: 10px 14px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(0, 230, 118, 0.22), rgba(56, 189, 248, 0.14));
+      border: 1px solid rgba(0, 230, 118, 0.45);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: var(--primary);
+      box-shadow: 0 0 20px rgba(0, 230, 118, 0.12);
+    }
+
+    .brand-titles {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .app-title {
+      font-family: 'Cairo', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 900;
+      margin: 0;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+    }
+
+    .dev-badge {
+      background: var(--secondary-container);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #BAE6FD;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+
+    .live-pill-count {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--crimson-container);
+      border: 1px solid rgba(255, 59, 92, 0.4);
+      color: #FFD8DF;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 99px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--crimson);
+      box-shadow: 0 0 8px var(--crimson);
+      animation: pulse 1.4s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    .app-subtitle {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      transition: transform 0.12s ease, background-color 0.18s ease, border-color 0.18s ease, opacity 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--surface-variant);
+      border: 1px solid var(--outline-subtle);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--outline);
+      background: var(--surface-elevated);
+    }
+
+    .icon-btn.fav-active {
+      color: var(--crimson);
+      border-color: rgba(255, 59, 92, 0.4);
+      background: var(--crimson-container);
+    }
+
+    .m3u8-btn {
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(0, 230, 118, 0.2), rgba(0, 230, 118, 0.1));
+      border: 1px solid rgba(0, 230, 118, 0.45);
+      color: #A7F3D0;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .m3u8-btn:hover {
+      background: linear-gradient(135deg, rgba(0, 230, 118, 0.3), rgba(0, 230, 118, 0.16));
+      border-color: var(--primary);
+    }
+
+    /* Main Grid & Theater Mode */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (min-width: 960px) {
+      .main-grid {
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 18px;
+      }
+      .main-grid.theater-mode {
+        grid-template-columns: 1fr;
+      }
+      .player-column {
+        position: sticky;
+        top: 14px;
+      }
+      .main-grid.theater-mode .player-column {
+        position: static;
+      }
+    }
+
+    .player-column {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Player Frame */
+    .player-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #020406;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--outline);
+      box-shadow: var(--shadow-player);
+      user-select: none;
+    }
+
+    .main-grid.theater-mode .player-frame {
+      max-height: 76vh;
+    }
+
+    .player-frame.aspect-cover video {
+      object-fit: cover;
+    }
+
+    .player-frame.aspect-fill video {
+      object-fit: fill;
+    }
+
+    video#hlsVideo {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      background: #000;
+    }
+
+    /* Poster Overlay */
+    .player-poster-overlay {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(0, 230, 118, 0.16), transparent 60%),
+        linear-gradient(160deg, rgba(6, 10, 14, 0.88), rgba(14, 34, 52, 0.82));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      z-index: 3;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .player-poster-overlay.hidden {
+      display: none;
+    }
+
+    .big-play-btn {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: var(--on-primary);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 0 10px rgba(0, 230, 118, 0.18), 0 10px 25px rgba(0, 230, 118, 0.35);
+    }
+
+    .big-play-btn:hover {
+      background: var(--primary-hover);
+      transform: scale(1.06);
+    }
+
+    /* Player Overlay Bars */
+    .player-top-bar,
+    .player-bottom-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      z-index: 4;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .player-top-bar {
+      top: 0;
+      padding: 12px 14px 26px;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.85), transparent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .player-bottom-bar {
+      bottom: 0;
+      padding: 26px 12px 10px;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.92), transparent);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .player-frame.controls-hidden .player-top-bar,
+    .player-frame.controls-hidden .player-bottom-bar {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .player-top-bar > *,
+    .player-bottom-bar > * {
+      pointer-events: auto;
+    }
+
+    .player-top-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .live-badge-solid {
+      background: var(--crimson);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .live-badge-solid.behind {
+      background: var(--surface-elevated);
+      border: 1px solid var(--outline);
+      color: var(--text-muted);
+    }
+
+    .player-channel-name {
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      font-size: 0.92rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+    }
+
+    .player-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .player-controls-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-chip-btn {
+      min-height: 36px;
+      padding: 0 10px;
+      border-radius: 9px;
+      background: rgba(20, 30, 42, 0.85);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .ctrl-chip-btn:hover {
+      background: rgba(36, 52, 70, 0.95);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .ctrl-chip-btn.badge-format {
+      border-color: rgba(0, 230, 118, 0.5);
+      color: var(--primary);
+      background: rgba(9, 58, 35, 0.78);
+    }
+
+    .ctrl-chip-btn.badge-quality {
+      border-color: rgba(56, 189, 248, 0.55);
+      color: var(--secondary);
+      background: rgba(14, 52, 74, 0.82);
+    }
+
+    .ctrl-chip-btn.badge-quality.is-sd {
+      border-color: rgba(255, 183, 77, 0.65);
+      color: var(--tertiary);
+      background: rgba(63, 41, 0, 0.85);
+    }
+
+    .volume-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(20, 30, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 9px;
+      padding: 0 8px 0 10px;
+      min-height: 36px;
+    }
+
+    .volume-btn {
+      background: transparent;
+      color: #fff;
+      padding: 4px;
+      display: grid;
+      place-items: center;
+    }
+
+    .volume-slider {
+      width: 66px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      direction: ltr;
+    }
+
+    @media (max-width: 520px) {
+      .volume-slider {
+        display: none;
+      }
+      .hide-mobile {
+        display: none !important;
+      }
+    }
+
+    /* Spinner & Error Box */
+    .player-spinner {
+      position: absolute;
+      inset: 0;
+      background: rgba(4, 7, 10, 0.6);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      z-index: 5;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .player-spinner.visible {
+      display: flex;
+    }
+
+    .spinner-ring {
+      width: 40px;
+      height: 40px;
+      border: 3px solid rgba(255, 255, 255, 0.18);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .player-error-box {
+      position: absolute;
+      inset: 14px;
+      margin: auto;
+      max-width: 420px;
+      height: fit-content;
+      background: rgba(12, 18, 26, 0.96);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 59, 92, 0.55);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      text-align: center;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 6;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
+    }
+
+    .player-error-box.visible {
+      display: flex;
+    }
+
+    .error-actions {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 2px;
+      flex-wrap: wrap;
+    }
+
+    /* Player Info Card */
+    .player-info-card {
+      background: var(--surface);
+      border: 1px solid var(--outline-subtle);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .player-info-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .now-playing-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 800;
+      font-size: 0.96rem;
+      min-width: 0;
+    }
+
+    .now-playing-title span.title-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stream-stats-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: var(--surface-variant);
+      border: 1px solid var(--outline-subtle);
+      color: var(--secondary);
+    }
+
+    .stat-pill.good {
+      color: var(--primary);
+      border-color: rgba(0, 230, 118, 0.35);
+    }
+
+    .quality-chips-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .chip-btn {
+      min-height: 38px;
+      padding: 0 13px;
+      border-radius: 10px;
+      background: var(--surface-variant);
+      border: 1px solid var(--outline);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--text-dim);
+      color: var(--text);
+    }
+
+    .chip-btn.active {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      color: #A7F3D0;
+    }
+
+    .chip-btn.active-sd {
+      background: var(--tertiary-container);
+      border-color: var(--tertiary);
+      color: #FFDDB0;
+    }
+
+    /* Quick Test Streams Strip */
+    .quick-test-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--outline-subtle);
+      flex-wrap: wrap;
+    }
+
+    .quick-test-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Right / Content Column */
+    .content-column {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .segmented-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface);
+      border: 1px solid var(--outline);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .seg-tab {
+      min-height: 44px;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .seg-tab.active {
+      background: var(--primary-container);
+      color: #A7F3D0;
+      border: 1px solid rgba(0, 230, 118, 0.35);
+    }
+
+    .sync-banner {
+      background: var(--surface-variant);
+      border: 1px solid var(--outline);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 0.8rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sync-banner.warning {
+      background: rgba(63, 41, 0, 0.55);
+      border-color: rgba(255, 183, 77, 0.45);
+    }
+
+    .sync-banner.success {
+      background: rgba(0, 230, 118, 0.12);
+      border-color: rgba(0, 230, 118, 0.4);
+    }
+
+    .sync-banner.hidden {
+      display: none;
+    }
+
+    /* Hero Card */
+    .bein-hero-card {
+      background: linear-gradient(125deg, rgba(139, 92, 246, 0.25), var(--surface) 65%);
+      border: 1px solid rgba(139, 92, 246, 0.55);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .logo-box {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 800;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .logo-bein-1 {
+      background: linear-gradient(135deg, #5B21B6, #7C3AED 55%, #EC4899);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+    }
+
+    .logo-bein-num {
+      background: linear-gradient(135deg, #2E1065, #6D28D9);
+      border: 1px solid rgba(167, 139, 250, 0.55);
+      color: #fff;
+    }
+
+    .logo-premier {
+      background: linear-gradient(135deg, #06283D, #0E7490);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      color: #E0F2FE;
+    }
+
+    .logo-test {
+      background: linear-gradient(135deg, #064E3B, #047857);
+      border: 1px solid rgba(0, 230, 118, 0.55);
+      color: #ECFDF5;
+    }
+
+    .logo-other {
+      background: linear-gradient(135deg, #111827, #1E293B);
+      border: 1px solid var(--outline);
+      color: var(--primary);
+    }
+
+    .logo-num-tag {
+      position: absolute;
+      bottom: 3px;
+      left: 3px;
+      background: #7C3AED;
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      color: #fff;
+      font-size: 0.65rem;
+      padding: 0 5px;
+      border-radius: 5px;
+      line-height: 1.4;
+    }
+
+    /* Card Panel & Dropzone */
+    .card-panel {
+      background: var(--surface);
+      border: 1px solid var(--outline-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .card-panel.drag-over {
+      border-color: var(--primary);
+      background: rgba(0, 230, 118, 0.06);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .text-input, .text-area, .select-input {
+      width: 100%;
+      min-height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--outline);
+      background: var(--surface-variant);
+      color: var(--text);
+      padding: 10px 12px;
+      font-family: 'Tajawal', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .text-area {
+      min-height: 92px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .text-input.ltr, .text-area.ltr {
+      direction: ltr;
+      text-align: left;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+    }
+
+    .text-input:focus, .text-area:focus, .select-input:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      flex: 1.2;
+      min-height: 44px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: 'Cairo', sans-serif;
+      font-weight: 800;
+      font-size: 0.86rem;
+      padding: 0 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-outline {
+      flex: 1;
+      min-height: 44px;
+      border-radius: 12px;
+      background: var(--surface-variant);
+      border: 1px solid var(--outline);
+      color: var(--text);
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-elevated);
+      border-color: var(--text-dim);
+    }
+
+    .cards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .channels-scroll-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    @media (min-width: 960px) {
+      .channels-scroll-wrap {
+        max-height: 540px;
+        overflow-y: auto;
+        padding-left: 4px;
+      }
+    }
+
+    .channel-card {
+      background: var(--surface);
+      border: 1px solid var(--outline-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .channel-card:hover {
+      border-color: var(--outline);
+      background: var(--surface-variant);
+    }
+
+    .channel-card.active {
+      background: var(--surface-elevated);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px rgba(0, 230, 118, 0.25);
+    }
+
+    .channel-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .channel-title {
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      font-size: 0.94rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .channel-subrow {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 0.72rem;
+    }
+
+    .group-tag {
+      background: rgba(0, 230, 118, 0.12);
+      color: var(--primary);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .proto-tag {
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--secondary);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .proto-tag.http-warn {
+      background: var(--tertiary-container);
+      color: var(--tertiary);
+    }
+
+    .play-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--primary-container);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .channel-card.active .play-circle {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Match Card */
+    .match-card {
+      background: var(--surface);
+      border: 1px solid var(--outline-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .match-card:hover {
+      border-color: var(--outline);
+      background: var(--surface-variant);
+    }
+
+    .match-card.active {
+      background: var(--surface-elevated);
+      border-color: var(--primary);
+    }
+
+    .match-teams-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .team-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      margin: 0 auto 6px;
+      display: grid;
+      place-items: center;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 800;
+      font-size: 0.78rem;
+      background: var(--secondary-container);
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      color: var(--secondary);
+    }
+
+    .score-box {
+      background: var(--surface-variant);
+      border: 1px solid var(--outline);
+      border-radius: 10px;
+      padding: 7px 14px;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--secondary);
+    }
+
+    .match-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--outline-subtle);
+      font-size: 0.78rem;
+    }
+
+    .empty-box {
+      background: var(--surface);
+      border: 1px solid var(--outline-subtle);
+      border-radius: var(--radius-md);
+      padding: 26px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 5, 8, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 470px;
+      background: var(--surface);
+      border: 1px solid var(--outline);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-title {
+      font-family: 'Cairo', sans-serif;
+      font-weight: 800;
+      font-size: 1.08rem;
+      margin: 0;
+    }
+
+    .field-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: -6px;
+    }
+
+    .error-text {
+      color: var(--crimson);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      width: max-content;
+      max-width: calc(100vw - 32px);
+    }
+
+    .toast {
+      background: var(--surface-elevated);
+      border: 1px solid var(--outline);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: toastIn 0.2s ease;
+    }
+
+    .toast.success { border-color: rgba(0, 230, 118, 0.5); }
+    .toast.error { border-color: rgba(255, 59, 92, 0.55); }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Welcome Landing Interface & Social Badges */
+    .social-strip {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .social-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-decoration: none;
+      direction: ltr;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .social-pill:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.12);
+    }
+
+    .social-pill.insta {
+      background: rgba(214, 41, 118, 0.16);
+      border: 1px solid rgba(214, 41, 118, 0.52);
+      color: #FBCFE8;
+    }
+
+    .social-pill.tg {
+      background: rgba(42, 171, 238, 0.16);
+      border: 1px solid rgba(42, 171, 238, 0.52);
+      color: #BAE6FD;
+    }
+
+    .welcome-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(0, 230, 118, 0.18), transparent 48%),
+        radial-gradient(circle at 80% 90%, rgba(56, 189, 248, 0.16), transparent 48%),
+        rgba(6, 10, 14, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      overflow-y: auto;
+    }
+
+    .welcome-card {
+      width: 100%;
+      max-width: 520px;
+      background: linear-gradient(160deg, rgba(15, 23, 32, 0.96), rgba(11, 17, 23, 0.98));
+      border: 1px solid var(--outline);
+      border-radius: 26px;
+      padding: 28px 22px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+    }
+
+    .welcome-logo {
+      width: 82px;
+      height: 82px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, rgba(0, 230, 118, 0.24), rgba(56, 189, 248, 0.18));
+      border: 1.5px solid rgba(0, 230, 118, 0.55);
+      display: grid;
+      place-items: center;
+      color: var(--primary);
+      box-shadow: 0 0 32px rgba(0, 230, 118, 0.22);
+    }
+
+    .welcome-dev-box {
+      width: 100%;
+      background: rgba(22, 33, 46, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .welcome-social-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .welcome-social-card {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 0.85rem;
+      direction: ltr;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+
+    .welcome-social-card:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.1);
+    }
+
+    .welcome-social-card.insta {
+      background: rgba(214, 41, 118, 0.16);
+      border: 1px solid rgba(214, 41, 118, 0.55);
+      color: #FCE7F3;
+    }
+
+    .welcome-social-card.tg {
+      background: rgba(42, 171, 238, 0.16);
+      border: 1px solid rgba(42, 171, 238, 0.55);
+      color: #E0F2FE;
+    }
+  </style>
+</head>
+<body>
+  <!-- Welcome Interface Overlay -->
+  <section id="welcomeScreen" class="welcome-screen" aria-label="واجهة aloosh tv">
+    <div class="welcome-card">
+      <div class="live-pill-count" style="background:var(--primary-container);border-color:rgba(0,230,118,0.45);color:var(--primary);">
+        <span class="live-dot" style="background:var(--primary);box-shadow:0 0 8px var(--primary);"></span>
+        <span>بث مباشر HD / SD</span>
+      </div>
+      <div class="welcome-logo" aria-hidden="true">
+        <svg width="42" height="42" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M21 6h-7.59l3.29-3.29L16 2l-4 4-4-4-.71.71L10.59 6H3a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8a2 2 0 0 0-2-2zm0 14H3V8h18v12zM9 10v8l7-4z"/>
+        </svg>
+      </div>
+      <div>
+        <h2 style="font-family:'Cairo',sans-serif;font-size:2rem;font-weight:900;margin:0;direction:ltr;">aloosh tv</h2>
+        <p style="margin:6px 0 0;color:var(--text-muted);font-size:0.9rem;">
+          مشاهدة قنوات بي إن سبورت والقنوات الرياضية بث مباشر m3u8 مع تحكم حقيقي بدقة الفيديو (1080p - 240p)
+        </p>
+      </div>
+
+      <div class="welcome-dev-box">
+        <div style="font-family:'Cairo',sans-serif;font-weight:800;font-size:0.95rem;color:var(--text);">
+          تطوير علي جدوع محيسن
+        </div>
+        <div class="welcome-social-grid">
+          <a class="welcome-social-card insta" href="https://www.instagram.com/it.aloosh" target="_blank" rel="noopener noreferrer">
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+              <defs>
+                <linearGradient id="igGradWelcome" x1="0" y1="1" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#FEDA75"/><stop offset="30%" stop-color="#FA7E1E"/>
+                  <stop offset="60%" stop-color="#D62976"/><stop offset="100%" stop-color="#4F5BD5"/>
+                </linearGradient>
+              </defs>
+              <rect width="24" height="24" rx="6" fill="url(#igGradWelcome)"/>
+              <rect x="4.5" y="4.5" width="15" height="15" rx="4" fill="none" stroke="#fff" stroke-width="1.8"/>
+              <circle cx="12" cy="12" r="3.6" fill="none" stroke="#fff" stroke-width="1.8"/>
+              <circle cx="16.8" cy="7.2" r="1.1" fill="#fff"/>
+            </svg>
+            <span>@it.aloosh</span>
+          </a>
+          <a class="welcome-social-card tg" href="https://t.me/aloosh_jm" target="_blank" rel="noopener noreferrer">
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="12" fill="#2AABEE"/>
+              <path d="M5.4 12.1 17.8 7.3c.6-.2 1.1.1.9.9l-2.1 9.9c-.1.7-.6.9-1.2.5l-3.3-2.4-1.6 1.5c-.2.2-.3.3-.7.3l.2-3.4 6.2-5.6c.3-.2-.1-.4-.4-.1l-7.7 4.8-3.3-1c-.7-.2-.7-.7.2-1z" fill="#fff"/>
+            </svg>
+            <span>@aloosh_jm</span>
+          </a>
+        </div>
+      </div>
+
+      <button id="enterAppBtn" class="btn-primary" style="width:100%;min-height:52px;font-size:1rem;">
+        دخول إلى البث المباشر
+      </button>
+    </div>
+  </section>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="brand-group">
+        <div id="openWelcomeIconBtn" class="brand-icon" aria-label="aloosh tv" style="cursor:pointer;" title="الواجهة الرئيسية">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M21 6h-7.59l3.29-3.29L16 2l-4 4-4-4-.71.71L10.59 6H3a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8a2 2 0 0 0-2-2zm0 14H3V8h18v12zM9 10v8l7-4z"/>
+          </svg>
+        </div>
+        <div class="brand-titles">
+          <div class="brand-row">
+            <h1 class="app-title" style="direction:ltr;">aloosh tv</h1>
+            <span class="dev-badge">تطوير علي جدوع محيسن</span>
+          </div>
+          <div class="social-strip">
+            <a class="social-pill insta" href="https://www.instagram.com/it.aloosh" target="_blank" rel="noopener noreferrer" aria-label="إنستغرام it.aloosh">
+              <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+                <defs>
+                  <linearGradient id="igGradHdr" x1="0" y1="1" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#FEDA75"/><stop offset="30%" stop-color="#FA7E1E"/>
+                    <stop offset="60%" stop-color="#D62976"/><stop offset="100%" stop-color="#4F5BD5"/>
+                  </linearGradient>
+                </defs>
+                <rect width="24" height="24" rx="6" fill="url(#igGradHdr)"/>
+                <rect x="4.5" y="4.5" width="15" height="15" rx="4" fill="none" stroke="#fff" stroke-width="1.8"/>
+                <circle cx="12" cy="12" r="3.6" fill="none" stroke="#fff" stroke-width="1.8"/>
+                <circle cx="16.8" cy="7.2" r="1.1" fill="#fff"/>
+              </svg>
+              <span>@it.aloosh</span>
+            </a>
+            <a class="social-pill tg" href="https://t.me/aloosh_jm" target="_blank" rel="noopener noreferrer" aria-label="تيليجرام aloosh_jm">
+              <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="12" fill="#2AABEE"/>
+                <path d="M5.4 12.1 17.8 7.3c.6-.2 1.1.1.9.9l-2.1 9.9c-.1.7-.6.9-1.2.5l-3.3-2.4-1.6 1.5c-.2.2-.3.3-.7.3l.2-3.4 6.2-5.6c.3-.2-.1-.4-.4-.1l-7.7 4.8-3.3-1c-.7-.2-.7-.7.2-1z" fill="#fff"/>
+              </svg>
+              <span>@aloosh_jm</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="openWelcomeBtn" class="icon-btn" title="واجهة التطبيق" aria-label="واجهة التطبيق">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+          </svg>
+        </button>
+        <button id="openCustomStreamBtn" class="m3u8-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+          </svg>
+          <span>رابط m3u8</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main id="mainGrid" class="main-grid">
+      <!-- Video Player Column -->
+      <section class="player-column">
+        <div id="playerFrame" class="player-frame">
+          <video id="hlsVideo" playsinline webkit-playsinline x5-playsinline controlslist="nodownload"></video>
+
+          <!-- Initial Poster Overlay -->
+          <div id="posterOverlay" class="player-poster-overlay">
+            <button id="posterPlayBtn" class="big-play-btn" aria-label="تشغيل البث المباشر">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+            </button>
+            <div id="posterTitle" style="font-family:'Cairo',sans-serif;font-weight:800;font-size:1.05rem;">beIN SPORTS 1</div>
+            <div style="font-size:0.8rem;color:var(--text-muted);max-width:300px;">اضغط للتشغيل أو اختر قناة من القائمة أو أضف رابط m3u8 خاص بك</div>
+          </div>
+
+          <!-- Top Player Bar -->
+          <div class="player-top-bar">
+            <div class="player-top-meta">
+              <span id="liveEdgeBadge" class="live-badge-solid" title="الانتقال إلى لحظة البث المباشر">
+                <span class="live-dot" style="background:#fff;box-shadow:none;"></span>
+                <span id="liveEdgeText">مباشر</span>
+              </span>
+              <span id="playerTopTitle" class="player-channel-name">beIN SPORTS 1</span>
+            </div>
+            <div class="player-controls-group">
+              <button id="aspectBtn" class="ctrl-chip-btn" title="تبديل مقاس العرض">احتواء</button>
+              <button id="theaterBtn" class="ctrl-chip-btn hide-mobile" title="وضع السينما (T)">سينما</button>
+            </div>
+          </div>
+
+          <!-- Buffering Spinner -->
+          <div id="playerSpinner" class="player-spinner">
+            <div class="spinner-ring"></div>
+            <span>جاري الاتصال بالبث المباشر…</span>
+          </div>
+
+          <!-- Error Box -->
+          <div id="playerErrorBox" class="player-error-box">
+            <div style="font-family:'Cairo',sans-serif;font-weight:800;color:var(--crimson);font-size:0.98rem;">تعذر تشغيل البث المباشر</div>
+            <div id="playerErrorDetail" style="font-size:0.82rem;color:var(--text-muted);line-height:1.5;"></div>
+            <div class="error-actions">
+              <button id="retryStreamBtn" class="btn-primary" style="flex:0 1 auto;min-height:38px;padding:0 14px;">إعادة المحاولة</button>
+              <button id="errorProxyBtn" class="btn-outline" style="flex:0 1 auto;min-height:38px;padding:0 14px;border-color:rgba(56,189,248,0.45);color:#BAE6FD;">تشغيل عبر api.php</button>
+              <button id="errorEditUrlBtn" class="btn-outline" style="flex:0 1 auto;min-height:38px;padding:0 14px;">تعديل الرابط</button>
+              <button id="errorPlaySampleBtn" class="btn-outline" style="flex:0 1 auto;min-height:38px;padding:0 14px;border-color:rgba(0,230,118,0.45);color:#A7F3D0;">تشغيل بث تجريبي</button>
+            </div>
+          </div>
+
+          <!-- Bottom Player Controls -->
+          <div class="player-bottom-bar">
+            <div class="player-controls-row">
+              <div class="player-controls-group">
+                <button id="playPauseBtn" class="ctrl-chip-btn" title="تشغيل / إيقاف (Space)">
+                  <svg id="playPauseIcon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M8 5v14l11-7z"/>
+                  </svg>
+                  <span id="playPauseText">تشغيل</span>
+                </button>
+
+                <div class="volume-wrap">
+                  <button id="muteBtn" class="volume-btn" title="كتم الصوت (M)" aria-label="كتم الصوت">
+                    <svg id="volumeIcon" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                    </svg>
+                  </button>
+                  <input id="volumeSlider" class="volume-slider" type="range" min="0" max="1" step="0.05" value="1" aria-label="مستوى الصوت" />
+                </div>
+
+                <span id="formatBadge" class="ctrl-chip-btn badge-format">HLS m3u8</span>
+                <button id="qualityCycleBtn" class="ctrl-chip-btn badge-quality">الدقة: تلقائي</button>
+              </div>
+
+              <div class="player-controls-group">
+                <button id="pipBtn" class="ctrl-chip-btn hide-mobile" title="نافذة عائمة (P)">نافذة عائمة</button>
+                <button id="fullscreenBtn" class="ctrl-chip-btn" title="ملء الشاشة (F)">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
+                  </svg>
+                  <span>ملء الشاشة</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stream Metadata & Quality Controls Card -->
+        <div class="player-info-card">
+          <div class="player-info-top">
+            <div class="now-playing-title">
+              <span class="live-dot" style="background:var(--primary);box-shadow:0 0 8px var(--primary);"></span>
+              <span id="nowPlayingLabel" class="title-text">beIN SPORTS 1</span>
+            </div>
+            <div class="stream-stats-pills">
+              <span id="liveResLabel" class="stat-pill">HLS m3u8</span>
+              <span id="liveBitrateLabel" class="stat-pill hidden">0 Mbps</span>
+              <span id="liveBufferLabel" class="stat-pill good hidden">Buffer 0s</span>
+            </div>
+          </div>
+
+          <!-- Real Quality Levels: Auto / 1080 / 720 / 420 / 360 / 240 -->
+          <div id="qualityLevelsRow" class="quality-chips-row">
+            <span style="font-size:0.78rem;color:var(--text-muted);font-weight:700;">الدقة:</span>
+            <button class="chip-btn active" data-quality="AUTO" onclick="setQuality('AUTO')">تلقائي</button>
+            <button class="chip-btn" data-quality="1080" onclick="setQuality('1080')">1080p</button>
+            <button class="chip-btn" data-quality="720" onclick="setQuality('720')">720p</button>
+            <button class="chip-btn" data-quality="420" onclick="setQuality('420')">420p</button>
+            <button class="chip-btn" data-quality="360" onclick="setQuality('360')">360p</button>
+            <button class="chip-btn" data-quality="240" onclick="setQuality('240')">240p</button>
+          </div>
+
+          <!-- Quick Actions / Working Sample HLS Streams -->
+          <div class="quick-test-strip">
+            <span class="quick-test-label">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="var(--primary)" aria-hidden="true">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/>
+              </svg>
+              اختبار سريع للمشغل (HTTPS):
+            </span>
+            <div class="quality-chips-row" style="padding:0;">
+              <button id="quickMuxTestBtn" class="chip-btn" style="min-height:32px;padding:0 10px;font-size:0.75rem;">Mux HD</button>
+              <button id="quickAkamaiTestBtn" class="chip-btn" style="min-height:32px;padding:0 10px;font-size:0.75rem;">Akamai Live</button>
+              <button id="copyCurrentUrlBtn" class="chip-btn" style="min-height:32px;padding:0 10px;font-size:0.75rem;">نسخ الرابط</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Channels Column -->
+      <section class="content-column">
+        <div id="syncBanner" class="sync-banner hidden">
+          <span id="syncBannerText"></span>
+        </div>
+
+        <!-- Channels Pane -->
+        <div id="channelsPane" class="cards-stack">
+          <div class="bein-hero-card">
+            <div class="logo-box logo-bein-1">
+              <span style="font-size:0.74rem;letter-spacing:0.5px;">beIN</span>
+              <span style="font-size:1.05rem;">1</span>
+            </div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-family:'Cairo',sans-serif;font-weight:800;font-size:1rem;">قنوات بي إن سبورت</div>
+              <div id="heroCountText" style="font-size:0.78rem;color:var(--text-muted);">10 قناة جاهزة للبث المباشر</div>
+            </div>
+            <button id="quickPlayBein1Btn" class="btn-primary" style="flex:0 0 auto;min-height:40px;padding:0 14px;">تشغيل beIN 1</button>
+          </div>
+
+          <!-- M3U Import Panel -->
+          <div id="m3uDropPanel" class="card-panel">
+            <div class="panel-head">
+              <div class="panel-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="var(--primary)" aria-hidden="true">
+                  <path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/>
+                </svg>
+                <span>إضافة قنوات M3U / m3u8</span>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <button id="pasteRawM3uBtn" class="chip-btn" style="min-height:32px;padding:0 10px;font-size:0.74rem;">لصق نص M3U</button>
+                <button id="clearImportedBtn" class="chip-btn hidden" style="min-height:32px;padding:0 10px;font-size:0.74rem;color:var(--crimson);">مسح المضافة</button>
+              </div>
+            </div>
+            <input id="inlineM3uInput" class="text-input ltr" type="url" placeholder="https://example.com/channels.m3u8 أو playlist.m3u" />
+            <div id="inlineM3uError" class="error-text hidden"></div>
+            <div class="btn-row">
+              <button id="inlineAddM3uBtn" class="btn-primary">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                <span>إضافة الرابط</span>
+              </button>
+              <button id="pickM3uFileBtn" class="btn-outline">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"/></svg>
+                <span>رفع ملف M3U</span>
+              </button>
+              <input id="m3uFileInput" type="file" accept=".m3u,.m3u8,audio/x-mpegurl,text/plain" class="hidden" />
+            </div>
+          </div>
+
+          <!-- Search & Filters -->
+          <input id="channelSearchInput" class="text-input" type="search" placeholder="ابحث باسم القناة أو التصنيف…" />
+          <div id="groupFiltersRow" class="quality-chips-row"></div>
+
+          <!-- Channels List -->
+          <div id="channelsList" class="channels-scroll-wrap"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Custom Stream Modal -->
+  <div id="customStreamModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="customStreamTitle">
+    <div class="modal-card">
+      <h2 id="customStreamTitle" class="modal-title">تشغيل رابط بث مباشر m3u8</h2>
+      <label class="field-label" for="customTitleInput">اسم القناة (اختياري)</label>
+      <input id="customTitleInput" class="text-input" type="text" placeholder="مثال: قناة رياضية مباشرة" />
+      <label class="field-label" for="customUrlInput">رابط البث المباشر (m3u8 / ts / mp4)</label>
+      <input id="customUrlInput" class="text-input ltr" type="url" placeholder="https://example.com/live/stream.m3u8" />
+      <div class="quality-chips-row">
+        <button id="sampleMuxBtn" class="chip-btn">بث تجريبي Mux</button>
+        <button id="sampleAkamaiBtn" class="chip-btn">بث مباشر Akamai</button>
+      </div>
+      <div id="customStreamError" class="error-text hidden"></div>
+      <div class="btn-row">
+        <button id="confirmCustomStreamBtn" class="btn-primary">تشغيل البث</button>
+        <button id="closeCustomStreamBtn" class="btn-outline">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Raw M3U Paste Modal -->
+  <div id="rawM3uModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rawM3uTitle">
+    <div class="modal-card">
+      <h2 id="rawM3uTitle" class="modal-title">استيراد قائمة M3U نصياً</h2>
+      <p style="margin:0;font-size:0.8rem;color:var(--text-muted);">الصق محتوى ملف M3U الكامل هنا (مفيد إذا كان السيرفر يمنع الجلب المباشر عبر المتصفح):</p>
+      <textarea id="rawM3uTextarea" class="text-area ltr" placeholder="#EXTM3U&#10;#EXTINF:-1 group-title=&quot;Sport&quot;,My Channel&#10;https://example.com/live.m3u8"></textarea>
+      <div id="rawM3uError" class="error-text hidden"></div>
+      <div class="btn-row">
+        <button id="confirmRawM3uBtn" class="btn-primary">استيراد القنوات</button>
+        <button id="closeRawM3uBtn" class="btn-outline">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- URL / Source Edit Modal -->
+  <div id="urlEditModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="urlModalTitle">
+    <div class="modal-card">
+      <h2 id="urlModalTitle" class="modal-title">تعديل الرابط</h2>
+      <p id="urlModalSubtitle" style="margin:0;font-size:0.82rem;color:var(--text-muted);"></p>
+      <input id="urlModalInput" class="text-input ltr" type="url" placeholder="https://..." />
+      <div id="urlModalError" class="error-text hidden"></div>
+      <div class="btn-row">
+        <button id="confirmUrlModalBtn" class="btn-primary">حفظ</button>
+        <button id="closeUrlModalBtn" class="btn-outline">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script>
+    const BASE_M3U = `#EXTM3U
+#EXTINF:-1 tvg-id="premier_sports" tvg-name="Premier Sports" group-title="Sport",Premier Sports
+http://edge01.cdn.omxx.net/live/en/uk/unit/premier_sports/tracks-v1a1/mono.ts.m3u8
+#EXTINF:-1 tvg-id="bein1" tvg-name="beIN SPORTS 1" group-title="Sport",beIN SPORTS 1
+http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sports_fhd/tracks-v1a1/mono.ts.m3u8
+#EXTINF:-1 tvg-id="bein2" tvg-name="beIN SPORTS 2" group-title="Sport",beIN SPORTS 2
+http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_fhd/tracks-v1a1/mono.ts.m3u8
+#EXTINF:-1 tvg-id="bein3" tvg-name="beIN SPORTS 3" group-title="Sport",beIN SPORTS 3
+http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_fhd/tracks-v1a1/mono.ts.m3u8
+#EXTINF:-1 tvg-id="bein4" tvg-name="beIN SPORTS 4" group-title="Sport",beIN SPORTS 4
+http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_fhd/tracks-v1a1/mono.ts.m3u8
+#EXTINF:-1 tvg-id="bein5" tvg-name="beIN SPORTS 5" group-title="Sport",beIN SPORTS 5
+http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_5_fhd/tracks-v1a1/mono.ts.m3u8
+#EXTINF:-1 tvg-id="bein6" tvg-name="beIN SPORTS 6" group-title="Sport",beIN SPORTS 6
+http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_fhd/tracks-v1a1/mono.ts.m3u8
+#EXTINF:-1 tvg-id="bein7" tvg-name="beIN SPORTS 7" group-title="Sport",beIN SPORTS 7
+http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_fhd/tracks-v1a1/mono.ts.m3u8
+#EXTINF:-1 tvg-id="bein8" tvg-name="beIN SPORTS 8" group-title="Sport",beIN SPORTS 8
+http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_8_fhd/tracks-v1a1/mono.ts.m3u8
+#EXTINF:-1 tvg-id="bein9" tvg-name="beIN SPORTS 9" group-title="Sport",beIN SPORTS 9
+http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_9_fhd/tracks-v1a1/mono.ts.m3u8`;
+
+    const SAMPLE_STREAMS = {
+      mux: { title: 'قناة تجربة Mux HD', url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8' },
+      akamai: { title: 'بث مباشر Akamai', url: 'https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8' }
+    };
+
+    const STORAGE_KEYS = {
+      IMPORTED_M3U: 'kora_live_imported_m3u',
+      OVERRIDES: 'kora_live_channel_overrides',
+      FAVORITES: 'kora_live_favorite_channels',
+      VOLUME: 'kora_live_volume'
+    };
+
+    const state = {
+      channels: [],
+      favorites: new Set(safeJsonParse(localStorage.getItem(STORAGE_KEYS.FAVORITES), [])),
+      selectedGroup: null,
+      searchQuery: '',
+      activeChannelId: 'bein1',
+      customTitle: null,
+      customUrl: null,
+      selectedQuality: 'AUTO',
+      selectedLevelIndex: -1,
+      aspectMode: 'contain', // contain | cover | fill
+      isPlaybackRequested: false,
+      hls: null,
+      urlModalMode: null,
+      controlsTimer: null,
+      statsTimer: null,
+      mediaRecoverAttempts: 0
+    };
+
+    const videoEl = document.getElementById('hlsVideo');
+    const playerFrame = document.getElementById('playerFrame');
+
+    function safeJsonParse(raw, fallback) {
+      try { return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function parseM3u(content) {
+      const lines = content.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const result = [];
+      let pendingName = null, pendingId = null, pendingGroup = null;
+
+      for (const line of lines) {
+        if (/^#EXTM3U/i.test(line)) continue;
+        if (/^#EXTINF:/i.test(line)) {
+          const commaIdx = line.indexOf(',');
+          const header = commaIdx >= 0 ? line.slice(0, commaIdx) : line;
+          const namePart = commaIdx >= 0 ? line.slice(commaIdx + 1).trim() : '';
+          const attrs = {};
+          const attrRegex = /([a-zA-Z0-9_-]+)="([^"]*)"/g;
+          let m;
+          while ((m = attrRegex.exec(header)) !== null) {
+            attrs[m[1].toLowerCase()] = m[2];
+          }
+          pendingName = namePart || attrs['tvg-name'] || 'قناة مباشرة';
+          pendingId = attrs['tvg-id'] || null;
+          pendingGroup = attrs['group-title'] || null;
+        } else if (!line.startsWith('#')) {
+          if (/^https?:\/\//i.test(line)) {
+            const name = pendingName || decodeURIComponent(line.split('/').pop().split('?')[0].replace(/\.[^.]+$/, '') || 'قناة مباشرة');
+            const hay = `${pendingGroup || ''} ${name}`.toLowerCase();
+            const isSport = hay.includes('sport') || hay.includes('bein') || hay.includes('premier') || hay.includes('رياض');
+            const slug = name.toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g, '_').replace(/^_|_$/g, '');
+            result.push({
+              id: pendingId || `${slug || 'ch'}_${result.length}`,
+              name,
+              group: isSport ? 'SPORT' : 'OTHER',
+              groupLabel: pendingGroup || (isSport ? 'القنوات الرياضية' : 'قنوات مضافة'),
+              streamUrl: line
+            });
+          }
+          pendingName = null; pendingId = null; pendingGroup = null;
+        }
+      }
+      return result;
+    }
+
+    function loadChannelsFromStorage() {
+      const base = parseM3u(BASE_M3U);
+      const importedRaw = localStorage.getItem(STORAGE_KEYS.IMPORTED_M3U) || '';
+      const overrides = safeJsonParse(localStorage.getItem(STORAGE_KEYS.OVERRIDES), {});
+      const map = new Map();
+      base.forEach(c => map.set(c.id, c));
+
+      if (importedRaw.trim()) {
+        const imported = parseM3u(importedRaw);
+        imported.forEach((ch, idx) => {
+          const sameName = [...map.values()].find(x => x.name.toLowerCase() === ch.name.toLowerCase());
+          if (sameName) {
+            map.set(sameName.id, { ...sameName, streamUrl: ch.streamUrl });
+          } else {
+            const id = map.has(ch.id) ? `${ch.id}_ext_${idx}` : ch.id;
+            map.set(id, { ...ch, id });
+          }
+        });
+      }
+
+      state.channels = [...map.values()].map(ch => ({
+        ...ch,
+        streamUrl: overrides[ch.id] || ch.streamUrl
+      }));
+
+      const hasImported = Boolean(importedRaw.trim());
+      document.getElementById('clearImportedBtn').classList.toggle('hidden', !hasImported);
+      document.getElementById('heroCountText').textContent = `${state.channels.length} قناة جاهزة للبث المباشر`;
+      renderChannels();
+      updateNowPlayingLabels();
+    }
+
+    function getActiveStream() {
+      if (state.customUrl) return { title: state.customTitle || 'بث مباشر m3u8', url: state.customUrl };
+      const ch = state.channels.find(c => c.id === state.activeChannelId) || state.channels[0];
+      return ch ? { title: ch.name, url: ch.streamUrl } : { title: 'aloosh tv', url: null };
+    }
+
+    function updateNowPlayingLabels() {
+      const active = getActiveStream();
+      document.getElementById('posterTitle').textContent = active.title;
+      document.getElementById('playerTopTitle').textContent = active.title;
+      document.getElementById('nowPlayingLabel').textContent = active.title;
+      const fmt = !active.url ? 'HLS' : active.url.toLowerCase().includes('.m3u8') ? 'HLS m3u8' : 'بث مباشر';
+      document.getElementById('formatBadge').textContent = fmt;
+    }
+
+    function showPlayerError(msg) {
+      document.getElementById('playerSpinner').classList.remove('visible');
+      document.getElementById('playerErrorDetail').textContent = msg;
+      document.getElementById('playerErrorBox').classList.add('visible');
+      revealControlsTemporarily(true);
+    }
+
+    function revealControlsTemporarily(keepOpen = false) {
+      playerFrame.classList.remove('controls-hidden');
+      clearTimeout(state.controlsTimer);
+      if (!keepOpen && !videoEl.paused && state.isPlaybackRequested) {
+        state.controlsTimer = setTimeout(() => {
+          playerFrame.classList.add('controls-hidden');
+        }, 3200);
+      }
+    }
+
+    function startPlayback() {
+      const active = getActiveStream();
+      state.isPlaybackRequested = true;
+      state.mediaRecoverAttempts = 0;
+      state.selectedLevelIndex = -1;
+      updateNowPlayingLabels();
+      document.getElementById('posterOverlay').classList.add('hidden');
+      document.getElementById('playerErrorBox').classList.remove('visible');
+      document.getElementById('playerSpinner').classList.add('visible');
+      document.getElementById('liveBitrateLabel').classList.add('hidden');
+      document.getElementById('liveBufferLabel').classList.add('hidden');
+      revealControlsTemporarily(true);
+
+      if (!active.url) {
+        showPlayerError('لا يوجد رابط بث مضبوط لهذه القناة.');
+        return;
+      }
+
+      if (window.location.protocol === 'https:' && active.url.startsWith('http://')) {
+        showPlayerError('المتصفح يمنع تشغيل روابط http:// غير المشفرة داخل صفحة https:// (Mixed Content). يمكنك تعديل الرابط إلى https:// أو استخدام بث تجريبي HTTPS.');
+        return;
+      }
+
+      if (state.hls) {
+        state.hls.destroy();
+        state.hls = null;
+      }
+
+      const isHlsStream = active.url.toLowerCase().includes('.m3u8') || !videoEl.canPlayType('video/mp4');
+
+      if (window.Hls && Hls.isSupported() && isHlsStream) {
+        const hls = new Hls({
+          enableWorker: true,
+          lowLatencyMode: true,
+          backBufferLength: 30,
+          maxBufferLength: 20
+        });
+        state.hls = hls;
+        hls.loadSource(active.url);
+        hls.attachMedia(videoEl);
+
+        hls.on(Hls.Events.MANIFEST_PARSED, (_, data) => {
+          renderQualityLevelChips(hls.levels || []);
+          applyQualityConstraint();
+          videoEl.play().catch(() => {});
+        });
+
+        hls.on(Hls.Events.LEVEL_SWITCHED, (_, data) => {
+          const lvl = hls.levels?.[data.level];
+          if (lvl && lvl.height) {
+            const tag = lvl.height >= 720 ? `HD ${lvl.height}p` : `SD ${lvl.height}p`;
+            document.getElementById('liveResLabel').textContent = tag;
+            if (lvl.bitrate) {
+              const mbps = (lvl.bitrate / 1000000).toFixed(1);
+              const brEl = document.getElementById('liveBitrateLabel');
+              brEl.textContent = `${mbps} Mbps`;
+              brEl.classList.remove('hidden');
+            }
+            updateQualityBadgeUI(lvl.height);
+          }
+        });
+
+        hls.on(Hls.Events.ERROR, (_, data) => {
+          if (!data.fatal) return;
+          if (data.type === Hls.ErrorTypes.MEDIA_ERROR && state.mediaRecoverAttempts < 2) {
+            state.mediaRecoverAttempts++;
+            hls.recoverMediaError();
+            return;
+          }
+          const code = data.response?.code;
+          let detail = 'تعذر تحميل البث المباشر (قد يكون الخادم متوقفاً أو يمنع CORS في المتصفح).';
+          if (code === 404) detail = 'رابط البث غير موجود على الخادم (HTTP 404).';
+          else if (code === 530 || code === 503) detail = `خادم البث غير متاح حالياً من المصدر (HTTP ${code}).`;
+          else if (code === 403 || code === 401) detail = `تم رفض الوصول من خادم البث (HTTP ${code}).`;
+          showPlayerError(detail);
+        });
+      } else if (videoEl.canPlayType('application/vnd.apple.mpegurl')) {
+        renderQualityLevelChips([]);
+        videoEl.src = active.url;
+        videoEl.play().catch(() => {});
+      } else {
+        renderQualityLevelChips([]);
+        videoEl.src = active.url;
+        videoEl.play().catch(() => {});
+      }
+    }
+
+    const QUALITY_PRESETS = [
+      { key: 'AUTO', label: 'تلقائي', target: 0 },
+      { key: '1080', label: '1080p', target: 1080 },
+      { key: '720', label: '720p', target: 720 },
+      { key: '420', label: '420p', target: 420 },
+      { key: '360', label: '360p', target: 360 },
+      { key: '240', label: '240p', target: 240 }
+    ];
+
+    function findMatchingHlsLevel(levels, targetHeight) {
+      if (!levels || levels.length === 0 || !targetHeight) return -1;
+      const indexed = levels
+        .map((lvl, idx) => ({ idx, height: lvl.height || 0, bitrate: lvl.bitrate || 0 }))
+        .filter(x => x.height > 0);
+      if (indexed.length === 0) return -1;
+
+      const exact = indexed.find(x => Math.abs(x.height - targetHeight) <= 15);
+      if (exact) return exact.idx;
+
+      if (targetHeight === 420) {
+        const sd480 = indexed
+          .filter(x => x.height >= 400 && x.height <= 480)
+          .sort((a, b) => Math.abs(a.height - 420) - Math.abs(b.height - 420))[0];
+        if (sd480) return sd480.idx;
+      }
+
+      const atOrBelow = indexed
+        .filter(x => x.height <= targetHeight)
+        .sort((a, b) => b.height - a.height || b.bitrate - a.bitrate)[0];
+      if (atOrBelow) return atOrBelow.idx;
+
+      return indexed.sort((a, b) => Math.abs(a.height - targetHeight) - Math.abs(b.height - targetHeight))[0].idx;
+    }
+
+    function renderQualityLevelChips(levels) {
+      const row = document.getElementById('qualityLevelsRow');
+      const availableHeights = Array.from(new Set((levels || []).map(l => l.height).filter(Boolean))).sort((a, b) => b - a);
+      const html = [
+        '<span style="font-size:0.78rem;color:var(--text-muted);font-weight:700;">الدقة:</span>',
+        ...QUALITY_PRESETS.map(preset => {
+          const isActive = state.selectedQuality === preset.key;
+          const isLowTier = preset.target > 0 && preset.target <= 420;
+          const cls = isActive ? (isLowTier ? 'active-sd' : 'active') : '';
+          return `<button class="chip-btn ${cls}" data-quality="${preset.key}" onclick="setQuality('${preset.key}')">${preset.label}</button>`;
+        }),
+        availableHeights.length === 1
+          ? `<span style="font-size:0.72rem;color:var(--tertiary);margin-inline-start:4px;">المصدر يبث بدقة واحدة فقط (${availableHeights[0]}p)</span>`
+          : (availableHeights.length > 1
+            ? `<span style="font-size:0.72rem;color:var(--text-dim);margin-inline-start:4px;">المتوفر: ${availableHeights.map(h => h + 'p').join(' • ')}</span>`
+            : '')
+      ].join('');
+      row.innerHTML = html;
+    }
+
+    function applyQualityConstraint() {
+      const hls = state.hls;
+      if (!hls || !hls.levels || hls.levels.length === 0) return;
+
+      if (state.selectedQuality === 'AUTO') {
+        hls.currentLevel = -1;
+        return;
+      }
+      const target = Number(state.selectedQuality);
+      if (hls.levels.length === 1) {
+        const onlyH = hls.levels[0]?.height;
+        if (onlyH && Math.abs(onlyH - target) > 35) {
+          showToast(`هذا الرابط يبث بدقة واحدة فقط (${onlyH}p) من المصدر ولا يوفر ${target}p`, 'warning');
+        }
+        return;
+      }
+      const bestIdx = findMatchingHlsLevel(hls.levels, target);
+      if (bestIdx >= 0) {
+        hls.currentLevel = bestIdx;
+      }
+    }
+
+    function updateQualityBadgeUI(detectedHeight = 0) {
+      const btn = document.getElementById('qualityCycleBtn');
+      const selectedLabel = state.selectedQuality === 'AUTO' ? 'تلقائي' : `${state.selectedQuality}p`;
+      const resHint = detectedHeight > 0
+        ? (state.selectedQuality === 'AUTO' ? `تلقائي (${detectedHeight}p)` : `${detectedHeight}p`)
+        : selectedLabel;
+      btn.textContent = `الدقة: ${resHint}`;
+      const isLow = (detectedHeight > 0 && detectedHeight <= 480) || ['420', '360', '240'].includes(state.selectedQuality);
+      btn.classList.toggle('is-sd', isLow);
+      renderQualityLevelChips(state.hls?.levels || []);
+    }
+
+    window.setQuality = function (q) {
+      state.selectedQuality = q;
+      state.selectedLevelIndex = -1;
+      updateQualityBadgeUI(videoEl.videoHeight || 0);
+      applyQualityConstraint();
+    };
+
+    function renderChannels() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const filtered = state.channels
+        .filter(ch => {
+          if (state.selectedGroup === 'FAV' && !state.favorites.has(ch.id)) return false;
+          if (state.selectedGroup && state.selectedGroup !== 'FAV' && ch.group !== state.selectedGroup) return false;
+          return !q || ch.name.toLowerCase().includes(q) || ch.groupLabel.toLowerCase().includes(q);
+        })
+        .sort((a, b) => Number(state.favorites.has(b.id)) - Number(state.favorites.has(a.id)));
+
+      const hasOther = state.channels.some(c => c.group === 'OTHER');
+      const favCount = state.channels.filter(c => state.favorites.has(c.id)).length;
+      const groupRow = document.getElementById('groupFiltersRow');
+      groupRow.innerHTML = `
+        <button class="chip-btn ${!state.selectedGroup ? 'active' : ''}" onclick="setGroupFilter(null)">الكل (${state.channels.length})</button>
+        <button class="chip-btn ${state.selectedGroup === 'FAV' ? 'active' : ''}" onclick="setGroupFilter('FAV')">المفضلة (${favCount})</button>
+        <button class="chip-btn ${state.selectedGroup === 'SPORT' ? 'active' : ''}" onclick="setGroupFilter('SPORT')">القنوات الرياضية</button>
+        ${hasOther ? `<button class="chip-btn ${state.selectedGroup === 'OTHER' ? 'active' : ''}" onclick="setGroupFilter('OTHER')">قنوات مضافة</button>` : ''}
+      `;
+
+      const listEl = document.getElementById('channelsList');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="empty-box"><div style="color:var(--text-muted)">لا توجد قنوات مطابقة</div></div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(ch => {
+        const isActive = !state.customUrl && state.activeChannelId === ch.id;
+        const isFav = state.favorites.has(ch.id);
+        const nameLower = ch.name.toLowerCase();
+        const numMatch = ch.name.match(/\b(\d+)\b/);
+        const isBein1 = ch.id === 'bein1' || nameLower === 'bein sports 1';
+        const isBein = nameLower.includes('bein') || nameLower.includes('بي إن');
+        const isPremier = nameLower.includes('premier');
+
+        let logoHtml = `<div class="logo-box logo-other">TV</div>`;
+        if (isBein1) {
+          logoHtml = `<div class="logo-box logo-bein-1"><span style="font-size:0.7rem;">beIN</span><span style="font-size:1rem;">1</span></div>`;
+        } else if (isPremier) {
+          logoHtml = `<div class="logo-box logo-premier"><span style="font-size:0.62rem;">PREMIER</span><span style="font-size:0.58rem;color:var(--secondary);">SPORTS</span></div>`;
+        } else if (isBein) {
+          logoHtml = `<div class="logo-box logo-bein-num"><span style="font-size:0.72rem;">beIN</span>${numMatch ? `<span class="logo-num-tag">${numMatch[1]}</span>` : ''}</div>`;
+        }
+
+        const isHttps = ch.streamUrl.startsWith('https://');
+        const badge = ch.streamUrl.toLowerCase().includes('.m3u8') ? 'm3u8' : 'LIVE';
+        return `
+          <div class="channel-card ${isActive ? 'active' : ''}" data-action="select-channel" data-id="${escapeHtml(ch.id)}">
+            ${logoHtml}
+            <div class="channel-meta">
+              <div class="channel-title">${escapeHtml(ch.name)}</div>
+              <div class="channel-subrow">
+                <span class="group-tag">${escapeHtml(ch.groupLabel)}</span>
+                <span class="proto-tag ${!isHttps && window.location.protocol === 'https:' ? 'http-warn' : ''}">${badge}</span>
+              </div>
+            </div>
+            <button class="icon-btn ${isFav ? 'fav-active' : ''}" style="width:36px;height:36px;" title="المفضلة" aria-label="تبديل المفضلة" data-action="toggle-fav" data-id="${escapeHtml(ch.id)}">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+            </button>
+            <button class="icon-btn" style="width:36px;height:36px;" title="تعديل رابط البث" aria-label="تعديل رابط البث" data-action="edit-channel" data-id="${escapeHtml(ch.id)}">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+              </svg>
+            </button>
+            <div class="play-circle" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function showSyncBanner(msg, type = 'info') {
+      const b = document.getElementById('syncBanner');
+      document.getElementById('syncBannerText').textContent = msg;
+      b.classList.remove('warning', 'success', 'hidden');
+      if (type === 'warning') b.classList.add('warning');
+      if (type === 'success') b.classList.add('success');
+    }
+
+    window.toggleFavorite = function (id) {
+      if (state.favorites.has(id)) state.favorites.delete(id);
+      else state.favorites.add(id);
+      localStorage.setItem(STORAGE_KEYS.FAVORITES, JSON.stringify([...state.favorites]));
+      renderChannels();
+    };
+
+    window.selectChannel = function (id) {
+      state.activeChannelId = id;
+      state.customUrl = null;
+      state.customTitle = null;
+      renderChannels();
+      startPlayback();
+    };
+
+    window.setGroupFilter = function (g) {
+      state.selectedGroup = g;
+      renderChannels();
+    };
+
+    window.openChannelEdit = function (id) {
+      const ch = state.channels.find(c => c.id === id);
+      if (!ch) return;
+      state.urlModalMode = { type: 'CHANNEL', id };
+      openUrlModal(ch.name, 'أدخل رابط البث المباشر m3u8 الخاص بهذه القناة:', ch.streamUrl || '', 'حفظ وتشغيل');
+    };
+
+    function openUrlModal(title, subtitle, initialVal, confirmText) {
+      document.getElementById('urlModalTitle').textContent = title;
+      document.getElementById('urlModalSubtitle').textContent = subtitle;
+      document.getElementById('urlModalInput').value = initialVal;
+      document.getElementById('confirmUrlModalBtn').textContent = confirmText;
+      document.getElementById('urlModalError').classList.add('hidden');
+      document.getElementById('urlEditModal').classList.add('open');
+    }
+
+    function playSample(key) {
+      const sample = SAMPLE_STREAMS[key];
+      if (!sample) return;
+      state.customUrl = sample.url;
+      state.customTitle = sample.title;
+      state.activeChannelId = null;
+      renderChannels();
+      startPlayback();
+      showToast(`جاري تشغيل: ${sample.title}`, 'success');
+    }
+
+    function importM3uText(content, sourceLabel = 'القائمة') {
+      const parsed = parseM3u(content);
+      if (!parsed.length) throw new Error('لم يتم العثور على روابط بث صالحة بصيغة M3U');
+      const prev = localStorage.getItem(STORAGE_KEYS.IMPORTED_M3U) || '';
+      localStorage.setItem(STORAGE_KEYS.IMPORTED_M3U, prev ? `${prev}\n${content}` : content);
+      loadChannelsFromStorage();
+      showSyncBanner(`تمت إضافة ${parsed.length} قناة من ${sourceLabel}`, 'success');
+      showToast(`تمت إضافة ${parsed.length} قناة`, 'success');
+    }
+
+    function updateVolumeUI() {
+      const muted = videoEl.muted || videoEl.volume === 0;
+      const icon = document.getElementById('volumeIcon');
+      icon.innerHTML = muted
+        ? '<path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>'
+        : '<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>';
+      document.getElementById('volumeSlider').value = videoEl.muted ? 0 : videoEl.volume;
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        if (playerFrame.requestFullscreen) playerFrame.requestFullscreen().catch(() => {});
+        else if (videoEl.webkitEnterFullscreen) videoEl.webkitEnterFullscreen();
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+
+    function togglePlayPause() {
+      if (!state.isPlaybackRequested) startPlayback();
+      else if (videoEl.paused) videoEl.play().catch(() => {});
+      else videoEl.pause();
+    }
+
+    // Event Bindings
+    document.getElementById('quickPlayBein1Btn').onclick = () => selectChannel('bein1');
+    document.getElementById('posterPlayBtn').onclick = () => startPlayback();
+    document.getElementById('retryStreamBtn').onclick = () => startPlayback();
+    document.getElementById('errorProxyBtn').onclick = () => {
+      const active = getActiveStream();
+      if (!active.url) return;
+      if (active.url.includes('api.php?action=proxy')) {
+        startPlayback();
+        return;
+      }
+      state.customTitle = active.title;
+      state.customUrl = `api.php?action=proxy&url=${encodeURIComponent(active.url)}`;
+      startPlayback();
+      showToast('جاري التشغيل عبر api.php Proxy');
+    };
+    document.getElementById('errorPlaySampleBtn').onclick = () => playSample('mux');
+    document.getElementById('quickMuxTestBtn').onclick = () => playSample('mux');
+    document.getElementById('quickAkamaiTestBtn').onclick = () => playSample('akamai');
+
+    document.getElementById('copyCurrentUrlBtn').onclick = async () => {
+      const active = getActiveStream();
+      if (!active.url) return;
+      try {
+        await navigator.clipboard.writeText(active.url);
+        showToast('تم نسخ رابط البث m3u8', 'success');
+      } catch {
+        showToast('تعذر النسخ التلقائي', 'error');
+      }
+    };
+
+    document.getElementById('errorEditUrlBtn').onclick = () => {
+      if (state.activeChannelId) openChannelEdit(state.activeChannelId);
+      else document.getElementById('openCustomStreamBtn').click();
+    };
+
+    document.getElementById('playPauseBtn').onclick = togglePlayPause;
+    videoEl.addEventListener('click', () => {
+      if (state.isPlaybackRequested) {
+        revealControlsTemporarily();
+        togglePlayPause();
+      }
+    });
+    videoEl.addEventListener('dblclick', toggleFullscreen);
+
+    playerFrame.addEventListener('mousemove', () => revealControlsTemporarily());
+    playerFrame.addEventListener('touchstart', () => revealControlsTemporarily(), { passive: true });
+
+    document.getElementById('muteBtn').onclick = () => {
+      videoEl.muted = !videoEl.muted;
+      if (!videoEl.muted && videoEl.volume === 0) videoEl.volume = 0.8;
+      updateVolumeUI();
+    };
+
+    document.getElementById('volumeSlider').oninput = (e) => {
+      const val = parseFloat(e.target.value);
+      videoEl.volume = val;
+      videoEl.muted = val === 0;
+      localStorage.setItem(STORAGE_KEYS.VOLUME, String(val));
+      updateVolumeUI();
+    };
+
+    document.getElementById('aspectBtn').onclick = () => {
+      const modes = [
+        { key: 'contain', label: 'احتواء', cls: '' },
+        { key: 'cover', label: 'ملء الإطار', cls: 'aspect-cover' },
+        { key: 'fill', label: 'تمديد', cls: 'aspect-fill' }
+      ];
+      const nextIdx = (modes.findIndex(m => m.key === state.aspectMode) + 1) % modes.length;
+      const next = modes[nextIdx];
+      state.aspectMode = next.key;
+      playerFrame.classList.remove('aspect-cover', 'aspect-fill');
+      if (next.cls) playerFrame.classList.add(next.cls);
+      document.getElementById('aspectBtn').textContent = next.label;
+    };
+
+    document.getElementById('theaterBtn').onclick = () => {
+      const grid = document.getElementById('mainGrid');
+      const isTheater = grid.classList.toggle('theater-mode');
+      document.getElementById('theaterBtn').textContent = isTheater ? 'الوضع العادي' : 'سينما';
+    };
+
+    document.getElementById('pipBtn').onclick = async () => {
+      try {
+        if (document.pictureInPictureElement) await document.exitPictureInPicture();
+        else if (document.pictureInPictureEnabled) await videoEl.requestPictureInPicture();
+      } catch {
+        showToast('النافذة العائمة غير متاحة حالياً', 'error');
+      }
+    };
+
+    document.getElementById('fullscreenBtn').onclick = toggleFullscreen;
+
+    document.getElementById('liveEdgeBadge').onclick = () => {
+      if (state.hls && state.hls.liveSyncPosition) {
+        videoEl.currentTime = state.hls.liveSyncPosition;
+        videoEl.play().catch(() => {});
+        showToast('تم الانتقال للحظة البث المباشر');
+      } else if (videoEl.seekable && videoEl.seekable.length > 0) {
+        videoEl.currentTime = videoEl.seekable.end(videoEl.seekable.length - 1);
+      }
+    };
+
+    document.getElementById('qualityCycleBtn').onclick = () => {
+      const order = ['AUTO', '1080', '720', '420', '360', '240'];
+      window.setQuality(order[(order.indexOf(state.selectedQuality) + 1) % order.length]);
+    };
+
+    document.getElementById('channelSearchInput').oninput = (e) => {
+      state.searchQuery = e.target.value;
+      renderChannels();
+    };
+
+    document.getElementById('inlineAddM3uBtn').onclick = async () => {
+      const input = document.getElementById('inlineM3uInput').value.trim();
+      const errEl = document.getElementById('inlineM3uError');
+      errEl.classList.add('hidden');
+      if (!/^https?:\/\//i.test(input)) {
+        errEl.textContent = 'يجب أن يبدأ الرابط بـ http:// أو https://';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      try {
+        let content = '';
+        if (/\.(m3u8|ts|mp4)(\?|$)/i.test(input)) {
+          const title = decodeURIComponent(input.split('/').pop().split('?')[0].replace(/\.[^.]+$/, '') || 'قناة مضافة');
+          content = `#EXTM3U\n#EXTINF:-1 group-title="قنوات مضافة",${title}\n${input}`;
+        } else {
+          const res = await fetch(input);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          content = await res.text();
+        }
+        importM3uText(content, 'الرابط');
+        document.getElementById('inlineM3uInput').value = '';
+      } catch (e) {
+        errEl.textContent = e.message || 'تعذر تحميل القائمة (قد يمنع السيرفر CORS؛ جرّب لصق نص M3U)';
+        errEl.classList.remove('hidden');
+      }
+    };
+
+    // File Upload & Drag-Drop M3U
+    document.getElementById('pickM3uFileBtn').onclick = () => document.getElementById('m3uFileInput').click();
+    document.getElementById('m3uFileInput').onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        importM3uText(await file.text(), file.name);
+      } catch (err) {
+        showSyncBanner(err.message, 'warning');
+      }
+      e.target.value = '';
+    };
+
+    const dropPanel = document.getElementById('m3uDropPanel');
+    dropPanel.addEventListener('dragover', (e) => { e.preventDefault(); dropPanel.classList.add('drag-over'); });
+    dropPanel.addEventListener('dragleave', () => dropPanel.classList.remove('drag-over'));
+    dropPanel.addEventListener('drop', async (e) => {
+      e.preventDefault();
+      dropPanel.classList.remove('drag-over');
+      const file = e.dataTransfer?.files?.[0];
+      if (!file) return;
+      try {
+        importM3uText(await file.text(), file.name);
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+
+    document.getElementById('clearImportedBtn').onclick = () => {
+      localStorage.removeItem(STORAGE_KEYS.IMPORTED_M3U);
+      state.selectedGroup = null;
+      loadChannelsFromStorage();
+      showSyncBanner('تمت استعادة قائمة القنوات الأصلية', 'info');
+    };
+
+    // Modals
+    document.getElementById('openCustomStreamBtn').onclick = () => {
+      document.getElementById('customStreamError').classList.add('hidden');
+      document.getElementById('customStreamModal').classList.add('open');
+    };
+    document.getElementById('closeCustomStreamBtn').onclick = () => document.getElementById('customStreamModal').classList.remove('open');
+    document.getElementById('sampleMuxBtn').onclick = () => {
+      document.getElementById('customUrlInput').value = SAMPLE_STREAMS.mux.url;
+      if (!document.getElementById('customTitleInput').value.trim()) {
+        document.getElementById('customTitleInput').value = SAMPLE_STREAMS.mux.title;
+      }
+    };
+    document.getElementById('sampleAkamaiBtn').onclick = () => {
+      document.getElementById('customUrlInput').value = SAMPLE_STREAMS.akamai.url;
+      if (!document.getElementById('customTitleInput').value.trim()) {
+        document.getElementById('customTitleInput').value = SAMPLE_STREAMS.akamai.title;
+      }
+    };
+    document.getElementById('confirmCustomStreamBtn').onclick = () => {
+      const url = document.getElementById('customUrlInput').value.trim();
+      const title = document.getElementById('customTitleInput').value.trim() || 'بث مباشر m3u8';
+      const err = document.getElementById('customStreamError');
+      if (!/^https?:\/\//i.test(url)) {
+        err.textContent = 'يجب أن يبدأ الرابط بـ http:// أو https://';
+        err.classList.remove('hidden');
+        return;
+      }
+      state.customUrl = url;
+      state.customTitle = title;
+      state.activeChannelId = null;
+      document.getElementById('customStreamModal').classList.remove('open');
+      renderChannels();
+      startPlayback();
+    };
+
+    document.getElementById('pasteRawM3uBtn').onclick = () => {
+      document.getElementById('rawM3uError').classList.add('hidden');
+      document.getElementById('rawM3uModal').classList.add('open');
+    };
+    document.getElementById('closeRawM3uBtn').onclick = () => document.getElementById('rawM3uModal').classList.remove('open');
+    document.getElementById('confirmRawM3uBtn').onclick = () => {
+      const text = document.getElementById('rawM3uTextarea').value.trim();
+      const err = document.getElementById('rawM3uError');
+      try {
+        importM3uText(text, 'النص الملصق');
+        document.getElementById('rawM3uTextarea').value = '';
+        document.getElementById('rawM3uModal').classList.remove('open');
+      } catch (e) {
+        err.textContent = e.message;
+        err.classList.remove('hidden');
+      }
+    };
+
+    document.getElementById('closeUrlModalBtn').onclick = () => document.getElementById('urlEditModal').classList.remove('open');
+    document.getElementById('confirmUrlModalBtn').onclick = () => {
+      const val = document.getElementById('urlModalInput').value.trim();
+      const err = document.getElementById('urlModalError');
+      if (!/^https?:\/\//i.test(val)) {
+        err.textContent = 'يجب أن يبدأ الرابط بـ http:// أو https://';
+        err.classList.remove('hidden');
+        return;
+      }
+      const mode = state.urlModalMode;
+      if (mode?.type === 'CHANNEL') {
+        const overrides = safeJsonParse(localStorage.getItem(STORAGE_KEYS.OVERRIDES), {});
+        overrides[mode.id] = val;
+        localStorage.setItem(STORAGE_KEYS.OVERRIDES, JSON.stringify(overrides));
+        state.activeChannelId = mode.id;
+        state.customUrl = null;
+        loadChannelsFromStorage();
+        startPlayback();
+      }
+      document.getElementById('urlEditModal').classList.remove('open');
+    };
+
+    // Close modals on backdrop click or Escape
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) backdrop.classList.remove('open');
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+        return;
+      }
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+      if (e.code === 'Space' || e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        togglePlayPause();
+      } else if (e.key.toLowerCase() === 'f') {
+        toggleFullscreen();
+      } else if (e.key.toLowerCase() === 'm') {
+        document.getElementById('muteBtn').click();
+      } else if (e.key.toLowerCase() === 't') {
+        document.getElementById('theaterBtn').click();
+      } else if (e.key.toLowerCase() === 'p') {
+        document.getElementById('pipBtn').click();
+      }
+    });
+
+    // Video State Listeners
+    videoEl.addEventListener('playing', () => {
+      document.getElementById('playerSpinner').classList.remove('visible');
+      document.getElementById('playPauseText').textContent = 'إيقاف';
+      document.getElementById('playPauseIcon').innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+      revealControlsTemporarily();
+      if (videoEl.videoHeight) {
+        const tag = videoEl.videoHeight >= 720 ? `HD ${videoEl.videoHeight}p` : `SD ${videoEl.videoHeight}p`;
+        document.getElementById('liveResLabel').textContent = tag;
+        updateQualityBadgeUI(videoEl.videoHeight);
+      }
+    });
+
+    videoEl.addEventListener('pause', () => {
+      document.getElementById('playPauseText').textContent = 'تشغيل';
+      document.getElementById('playPauseIcon').innerHTML = '<path d="M8 5v14l11-7z"/>';
+      revealControlsTemporarily(true);
+    });
+
+    videoEl.addEventListener('waiting', () => {
+      if (state.isPlaybackRequested) document.getElementById('playerSpinner').classList.add('visible');
+    });
+
+    // Buffer & Live-edge monitor
+    state.statsTimer = setInterval(() => {
+      if (!state.isPlaybackRequested || videoEl.readyState < 2) return;
+      const bufEl = document.getElementById('liveBufferLabel');
+      if (videoEl.buffered && videoEl.buffered.length > 0) {
+        const end = videoEl.buffered.end(videoEl.buffered.length - 1);
+        const ahead = Math.max(0, end - videoEl.currentTime);
+        bufEl.textContent = `Buffer ${ahead.toFixed(1)}s`;
+        bufEl.classList.remove('hidden');
+      }
+      const badge = document.getElementById('liveEdgeBadge');
+      if (state.hls && state.hls.liveSyncPosition) {
+        const lag = state.hls.liveSyncPosition - videoEl.currentTime;
+        const isBehind = lag > 10;
+        badge.classList.toggle('behind', isBehind);
+        document.getElementById('liveEdgeText').textContent = isBehind ? 'العودة للمباشر' : 'مباشر';
+      }
+    }, 1000);
+
+    document.getElementById('channelsList').addEventListener('click', (e) => {
+      const actionEl = e.target.closest('[data-action]');
+      if (!actionEl) return;
+      const action = actionEl.getAttribute('data-action');
+      const id = actionEl.getAttribute('data-id');
+      if (action === 'toggle-fav') {
+        window.toggleFavorite(id);
+      } else if (action === 'edit-channel') {
+        window.openChannelEdit(id);
+      } else if (action === 'select-channel') {
+        window.selectChannel(id);
+      }
+    });
+
+    // Welcome screen toggle
+    const welcomeScreenEl = document.getElementById('welcomeScreen');
+    document.getElementById('enterAppBtn').onclick = () => {
+      welcomeScreenEl.classList.add('hidden');
+    };
+    document.getElementById('openWelcomeBtn').onclick = () => {
+      welcomeScreenEl.classList.remove('hidden');
+    };
+    document.getElementById('openWelcomeIconBtn').onclick = () => {
+      welcomeScreenEl.classList.remove('hidden');
+    };
+
+    // Init
+    const savedVol = parseFloat(localStorage.getItem(STORAGE_KEYS.VOLUME) ?? '1');
+    videoEl.volume = Number.isFinite(savedVol) ? Math.min(1, Math.max(0, savedVol)) : 1;
+    updateVolumeUI();
+    if (!document.pictureInPictureEnabled) {
+      document.getElementById('pipBtn').classList.add('hidden');
+    }
+    loadChannelsFromStorage();
+  </script>
+</body>
+</html>

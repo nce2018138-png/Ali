@@ -1,0 +1,6 @@
+{
+  "name": "aloosh tv",
+  "description": "تطبيق aloosh tv بواجهة داكنة أنيقة لمتابعة مباريات كرة القدم والقنوات الرياضية بث مباشر m3u8 مع اختيار الدقة الحقيقية — تطوير علي جدوع محيسن.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
