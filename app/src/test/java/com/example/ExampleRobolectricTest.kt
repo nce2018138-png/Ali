@@ -89,4 +89,24 @@ class ExampleRobolectricTest {
             assertEquals(quality, vm.uiState.value.selectedQuality)
         }
     }
+
+    @Test
+    fun `floating player toggles expand, lock, and yields to fullscreen`() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val vm = MatchesViewModel(app)
+        assertFalse(vm.uiState.value.isFloatingPlayerActive)
+
+        vm.toggleFloatingPlayer()
+        assertTrue(vm.uiState.value.isFloatingPlayerActive)
+        assertFalse(vm.uiState.value.isFullscreen)
+
+        vm.toggleFloatingPlayerExpanded()
+        vm.toggleFloatingPlayerLocked()
+        assertTrue(vm.uiState.value.isFloatingPlayerExpanded)
+        assertTrue(vm.uiState.value.isFloatingPlayerLocked)
+
+        vm.setFullscreen(true)
+        assertTrue(vm.uiState.value.isFullscreen)
+        assertFalse(vm.uiState.value.isFloatingPlayerActive)
+    }
 }

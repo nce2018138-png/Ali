@@ -34,11 +34,25 @@ val StreamUrlTextStyle = TextStyle(
 )
 
 val KoraTypography = Typography(
+    displayLarge = TextStyle(
+        fontFamily = CairoFontFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 36.sp,
+        lineHeight = 44.sp,
+        letterSpacing = (-0.5).sp,
+    ),
     displaySmall = TextStyle(
         fontFamily = CairoFontFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 28.sp,
-        lineHeight = 36.sp,
+        fontSize = 30.sp,
+        lineHeight = 38.sp,
+        letterSpacing = (-0.3).sp,
+    ),
+    headlineMedium = TextStyle(
+        fontFamily = CairoFontFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 24.sp,
+        lineHeight = 32.sp,
     ),
     headlineSmall = TextStyle(
         fontFamily = CairoFontFamily,
@@ -49,8 +63,8 @@ val KoraTypography = Typography(
     titleLarge = TextStyle(
         fontFamily = CairoFontFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 19.sp,
-        lineHeight = 26.sp,
+        fontSize = 20.sp,
+        lineHeight = 27.sp,
     ),
     titleMedium = TextStyle(
         fontFamily = CairoFontFamily,
@@ -59,7 +73,7 @@ val KoraTypography = Typography(
         lineHeight = 24.sp,
     ),
     titleSmall = TextStyle(
-        fontFamily = TajawalFontFamily,
+        fontFamily = CairoFontFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 14.sp,
         lineHeight = 20.sp,
@@ -68,13 +82,19 @@ val KoraTypography = Typography(
         fontFamily = TajawalFontFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 15.sp,
-        lineHeight = 22.sp,
+        lineHeight = 23.sp,
     ),
     bodyMedium = TextStyle(
         fontFamily = TajawalFontFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 13.sp,
-        lineHeight = 19.sp,
+        lineHeight = 20.sp,
+    ),
+    bodySmall = TextStyle(
+        fontFamily = TajawalFontFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 12.sp,
+        lineHeight = 17.sp,
     ),
     labelLarge = TextStyle(
         fontFamily = CairoFontFamily,
@@ -85,13 +105,13 @@ val KoraTypography = Typography(
     labelMedium = TextStyle(
         fontFamily = TajawalFontFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 11.sp,
+        fontSize = 11.5.sp,
         lineHeight = 16.sp,
     ),
     labelSmall = TextStyle(
         fontFamily = TajawalFontFamily,
         fontWeight = FontWeight.Medium,
-        fontSize = 10.sp,
+        fontSize = 10.5.sp,
         lineHeight = 14.sp,
     ),
 )

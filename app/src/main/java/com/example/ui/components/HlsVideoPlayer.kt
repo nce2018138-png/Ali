@@ -28,6 +28,7 @@ import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.FullscreenExit
 import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PictureInPictureAlt
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Button
@@ -79,6 +80,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.compose.ContentFrame
 import com.example.R
 import com.example.ui.StreamQuality
+import com.example.ui.theme.AlooshGradients
 import kotlinx.coroutines.delay
 
 @OptIn(UnstableApi::class)
@@ -101,6 +103,7 @@ fun HlsVideoPlayer(
     onRetryStream: () -> Unit,
     onAutoFallback: () -> Boolean,
     onEditStreamUrl: () -> Unit,
+    onToggleFloatingPlayer: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     var isPlaying by remember { mutableStateOf(exoPlayer.isPlaying) }
@@ -334,10 +337,12 @@ fun HlsVideoPlayer(
                         if (isLiveStream) {
                             Surface(
                                 shape = MaterialTheme.shapes.small,
-                                color = MaterialTheme.colorScheme.error,
+                                color = Color.Transparent,
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                    modifier = Modifier
+                                        .background(AlooshGradients.LiveBadgeGradient)
+                                        .padding(horizontal = 8.dp, vertical = 3.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                                 ) {
@@ -402,11 +407,11 @@ fun HlsVideoPlayer(
                             }
                         },
                         shape = CircleShape,
-                        color = Color.Black.copy(alpha = 0.56f),
-                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.3f)),
+                        color = Color(0xAA0B1220),
+                        border = BorderStroke(1.4.dp, AlooshGradients.EmeraldCyanBorder),
                         modifier = Modifier
                             .align(Alignment.Center)
-                            .size(58.dp)
+                            .size(62.dp)
                             .testTag("play_pause_button"),
                     ) {
                         Box(contentAlignment = Alignment.Center) {
@@ -414,7 +419,7 @@ fun HlsVideoPlayer(
                                 imageVector = if (isPlaybackRequested && isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                                 contentDescription = if (isPlaybackRequested && isPlaying) "إيقاف مؤقت" else "تشغيل",
                                 tint = Color.White,
-                                modifier = Modifier.size(32.dp),
+                                modifier = Modifier.size(34.dp),
                             )
                         }
                     }
@@ -581,25 +586,44 @@ fun HlsVideoPlayer(
                         }
                     }
 
-                    IconButton(
-                        onClick = onToggleFullscreen,
-                        modifier = Modifier
-                            .minimumInteractiveComponentSize()
-                            .testTag("fullscreen_button"),
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(
-                            imageVector = if (isFullscreen) {
-                                Icons.Rounded.FullscreenExit
-                            } else {
-                                Icons.Rounded.Fullscreen
-                            },
-                            contentDescription = if (isFullscreen) {
-                                stringResource(R.string.fullscreen_exit)
-                            } else {
-                                stringResource(R.string.fullscreen_enter)
-                            },
-                            tint = Color.White,
-                        )
+                        if (onToggleFloatingPlayer != null) {
+                            IconButton(
+                                onClick = onToggleFloatingPlayer,
+                                modifier = Modifier
+                                    .minimumInteractiveComponentSize()
+                                    .testTag("floating_player_toggle_button"),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.PictureInPictureAlt,
+                                    contentDescription = "تشغيل في نافذة عائمة",
+                                    tint = Color.White,
+                                )
+                            }
+                        }
+
+                        IconButton(
+                            onClick = onToggleFullscreen,
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .testTag("fullscreen_button"),
+                        ) {
+                            Icon(
+                                imageVector = if (isFullscreen) {
+                                    Icons.Rounded.FullscreenExit
+                                } else {
+                                    Icons.Rounded.Fullscreen
+                                },
+                                contentDescription = if (isFullscreen) {
+                                    stringResource(R.string.fullscreen_exit)
+                                } else {
+                                    stringResource(R.string.fullscreen_enter)
+                                },
+                                tint = Color.White,
+                            )
+                        }
                     }
                 }
             }

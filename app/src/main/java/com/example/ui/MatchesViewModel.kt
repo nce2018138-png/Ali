@@ -49,6 +49,9 @@ data class MatchesUiState(
     val customActiveTitle: String? = null,
     val customActiveUrl: String? = null,
     val isFullscreen: Boolean = false,
+    val isFloatingPlayerActive: Boolean = false,
+    val isFloatingPlayerExpanded: Boolean = false,
+    val isFloatingPlayerLocked: Boolean = false,
     val isCropped: Boolean = false,
     val syncNotice: String? = null,
     val isSyncWarning: Boolean = false,
@@ -131,6 +134,7 @@ class MatchesViewModel(application: Application) : AndroidViewModel(application)
             it.copy(
                 showWelcomeScreen = true,
                 isFullscreen = false,
+                isFloatingPlayerActive = false,
             )
         }
     }
@@ -325,11 +329,51 @@ class MatchesViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun toggleFullscreen() {
-        _uiState.update { it.copy(isFullscreen = !it.isFullscreen) }
+        _uiState.update {
+            val nextFullscreen = !it.isFullscreen
+            it.copy(
+                isFullscreen = nextFullscreen,
+                isFloatingPlayerActive = if (nextFullscreen) false else it.isFloatingPlayerActive,
+            )
+        }
     }
 
     fun setFullscreen(fullscreen: Boolean) {
-        _uiState.update { it.copy(isFullscreen = fullscreen) }
+        _uiState.update {
+            it.copy(
+                isFullscreen = fullscreen,
+                isFloatingPlayerActive = if (fullscreen) false else it.isFloatingPlayerActive,
+            )
+        }
+    }
+
+    fun toggleFloatingPlayer() {
+        _uiState.update {
+            val nextActive = !it.isFloatingPlayerActive
+            it.copy(
+                isFloatingPlayerActive = nextActive,
+                isFullscreen = if (nextActive) false else it.isFullscreen,
+                isFloatingPlayerLocked = false,
+            )
+        }
+    }
+
+    fun setFloatingPlayerActive(active: Boolean) {
+        _uiState.update {
+            it.copy(
+                isFloatingPlayerActive = active,
+                isFullscreen = if (active) false else it.isFullscreen,
+                isFloatingPlayerLocked = false,
+            )
+        }
+    }
+
+    fun toggleFloatingPlayerExpanded() {
+        _uiState.update { it.copy(isFloatingPlayerExpanded = !it.isFloatingPlayerExpanded) }
+    }
+
+    fun toggleFloatingPlayerLocked() {
+        _uiState.update { it.copy(isFloatingPlayerLocked = !it.isFloatingPlayerLocked) }
     }
 
     fun toggleCropMode() {

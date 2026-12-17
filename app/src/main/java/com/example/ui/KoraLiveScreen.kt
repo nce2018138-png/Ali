@@ -29,15 +29,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AddLink
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.LiveTv
+import androidx.compose.material.icons.rounded.PictureInPictureAlt
 import androidx.compose.material.icons.rounded.Sync
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -53,6 +52,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -61,9 +61,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
@@ -87,15 +89,25 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.ui.compose.ContentFrame
 import com.example.R
 import com.example.model.SportsChannel
 import com.example.ui.components.AlooshWelcomeScreen
 import com.example.ui.components.ChannelsSection
 import com.example.ui.components.CustomStreamDialog
 import com.example.ui.components.DeveloperSocialStrip
+import com.example.ui.components.FloatingPlayerUiState
+import com.example.ui.components.FloatingVideoPlayerOverlay
 import com.example.ui.components.HlsVideoPlayer
+import com.example.ui.components.PlayerDarkPalette
 import com.example.ui.components.UrlInputDialog
+import com.example.ui.theme.AlooshGradients
+import com.example.ui.theme.AuroraViolet
+import com.example.ui.theme.FloodlightCyan
+import com.example.ui.theme.PitchEmerald
+import com.example.ui.theme.TrophyGold
 import kotlin.math.abs
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @OptIn(UnstableApi::class)
@@ -140,8 +152,22 @@ fun KoraLiveScreen(
     var detectedVideoHeight by remember { mutableIntStateOf(0) }
     var detectedBitrateKbps by remember { mutableIntStateOf(0) }
     var lastUserSelectedQuality by remember { mutableStateOf(state.selectedQuality) }
+    var floatingIsPlaying by remember { mutableStateOf(exoPlayer.isPlaying) }
+    var floatingIsMuted by remember { mutableStateOf(exoPlayer.volume == 0f) }
+    var floatingPositionMs by remember { mutableLongStateOf(0L) }
+    var floatingDurationMs by remember { mutableLongStateOf(0L) }
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
+
+    LaunchedEffect(state.isFloatingPlayerActive, exoPlayer) {
+        while (state.isFloatingPlayerActive) {
+            floatingIsPlaying = exoPlayer.isPlaying
+            floatingIsMuted = exoPlayer.volume == 0f
+            floatingPositionMs = exoPlayer.currentPosition.coerceAtLeast(0L)
+            floatingDurationMs = exoPlayer.duration.coerceAtLeast(0L)
+            delay(500L)
+        }
+    }
 
     val onQualityPicked: (StreamQuality) -> Unit = { quality ->
         viewModel.selectStreamQuality(quality)
@@ -348,11 +374,16 @@ fun KoraLiveScreen(
                     onRetryStream = { reloadNonce++ },
                     onAutoFallback = viewModel::handlePlaybackErrorAndTryFallback,
                     onEditStreamUrl = viewModel::openActiveStreamEditor,
+                    onToggleFloatingPlayer = viewModel::toggleFloatingPlayer,
                     modifier = Modifier.fillMaxSize(),
                 )
             }
         } else {
-            val glowColor = MaterialTheme.colorScheme.primary
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(AlooshGradients.BackgroundMesh),
+            ) {
             Scaffold(
                 snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
                 modifier = Modifier
@@ -361,15 +392,35 @@ fun KoraLiveScreen(
                         drawCircle(
                             brush = Brush.radialGradient(
                                 colors = listOf(
-                                    glowColor.copy(alpha = 0.14f),
-                                    glowColor.copy(alpha = 0f),
+                                    PitchEmerald.copy(alpha = 0.16f),
+                                    Color.Transparent,
                                 ),
-                                center = Offset(size.width * 0.2f, size.height * 0.06f),
-                                radius = size.width * 0.8f,
+                                center = Offset(size.width * 0.18f, size.height * 0.05f),
+                                radius = size.width * 0.85f,
+                            ),
+                        )
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(
+                                    AuroraViolet.copy(alpha = 0.14f),
+                                    Color.Transparent,
+                                ),
+                                center = Offset(size.width * 0.88f, size.height * 0.34f),
+                                radius = size.width * 0.78f,
+                            ),
+                        )
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(
+                                    FloodlightCyan.copy(alpha = 0.10f),
+                                    Color.Transparent,
+                                ),
+                                center = Offset(size.width * 0.32f, size.height * 0.90f),
+                                radius = size.width * 0.80f,
                             ),
                         )
                     },
-                containerColor = MaterialTheme.colorScheme.background,
+                containerColor = Color.Transparent,
                 contentWindowInsets = WindowInsets.safeDrawing,
             ) { innerPadding ->
                 Column(
@@ -411,10 +462,12 @@ fun KoraLiveScreen(
                                         detectedVideoHeight = detectedVideoHeight,
                                         detectedBitrateKbps = detectedBitrateKbps,
                                         isPlaybackRequested = state.isPlaybackRequested,
+                                        isFloatingPlayerActive = state.isFloatingPlayerActive,
                                         isCropped = state.isCropped,
                                         onSelectQuality = onQualityPicked,
                                         onStartPlayback = viewModel::requestPlayback,
                                         onToggleFullscreen = viewModel::toggleFullscreen,
+                                        onToggleFloatingPlayer = viewModel::toggleFloatingPlayer,
                                         onToggleCrop = viewModel::toggleCropMode,
                                         onRetryStream = { reloadNonce++ },
                                         onAutoFallback = viewModel::handlePlaybackErrorAndTryFallback,
@@ -462,10 +515,12 @@ fun KoraLiveScreen(
                                     detectedVideoHeight = detectedVideoHeight,
                                     detectedBitrateKbps = detectedBitrateKbps,
                                     isPlaybackRequested = state.isPlaybackRequested,
+                                    isFloatingPlayerActive = state.isFloatingPlayerActive,
                                     isCropped = state.isCropped,
                                     onSelectQuality = onQualityPicked,
                                     onStartPlayback = viewModel::requestPlayback,
                                     onToggleFullscreen = viewModel::toggleFullscreen,
+                                    onToggleFloatingPlayer = viewModel::toggleFloatingPlayer,
                                     onToggleCrop = viewModel::toggleCropMode,
                                     onRetryStream = { reloadNonce++ },
                                     onAutoFallback = viewModel::handlePlaybackErrorAndTryFallback,
@@ -493,6 +548,94 @@ fun KoraLiveScreen(
                         }
                     }
                 }
+            }
+
+            if (state.isFloatingPlayerActive) {
+                val isLiveMedia = exoPlayer.isCurrentMediaItemLive || isLiveStream
+                val floatingProgress = when {
+                    isLiveMedia -> 1f
+                    floatingDurationMs > 0L -> (floatingPositionMs.toFloat() / floatingDurationMs.toFloat()).coerceIn(0f, 1f)
+                    else -> 0f
+                }
+                val floatingSubtitle = buildString {
+                    if (detectedVideoHeight > 0) {
+                        append("${detectedVideoHeight}p")
+                    } else {
+                        append(state.activeServerLabel ?: "بث مباشر")
+                    }
+                    if (detectedBitrateKbps > 0) {
+                        append(" • ${(detectedBitrateKbps / 1000f).let { String.format("%.1f", it) }} Mbps")
+                    }
+                }
+                FloatingVideoPlayerOverlay(
+                    state = FloatingPlayerUiState(
+                        title = state.activeDisplayTitle ?: stringResource(R.string.app_name),
+                        subtitle = floatingSubtitle,
+                        isLive = isLiveMedia,
+                        isPlaying = state.isPlaybackRequested && floatingIsPlaying,
+                        isMuted = floatingIsMuted,
+                        isExpanded = state.isFloatingPlayerExpanded,
+                        isLocked = state.isFloatingPlayerLocked,
+                        progress = floatingProgress,
+                        currentTimeText = formatDurationMmSs(floatingPositionMs),
+                        totalTimeText = formatDurationMmSs(floatingDurationMs),
+                        quality = state.selectedQuality,
+                    ),
+                    onPlayPauseToggle = {
+                        if (!state.isPlaybackRequested) {
+                            viewModel.requestPlayback()
+                            floatingIsPlaying = true
+                        } else if (exoPlayer.isPlaying) {
+                            exoPlayer.pause()
+                            floatingIsPlaying = false
+                        } else {
+                            exoPlayer.play()
+                            floatingIsPlaying = true
+                        }
+                    },
+                    onSeekForward = {
+                        if (exoPlayer.isCurrentMediaItemLive) {
+                            exoPlayer.seekToDefaultPosition()
+                        } else {
+                            exoPlayer.seekTo(exoPlayer.currentPosition + 10_000L)
+                        }
+                    },
+                    onSeekBackward = {
+                        exoPlayer.seekTo((exoPlayer.currentPosition - 10_000L).coerceAtLeast(0L))
+                    },
+                    onSeekTo = { ratio ->
+                        val total = exoPlayer.duration
+                        if (total > 0L) {
+                            exoPlayer.seekTo((total * ratio).toLong())
+                        } else if (exoPlayer.isCurrentMediaItemLive) {
+                            exoPlayer.seekToDefaultPosition()
+                        }
+                    },
+                    onMuteToggle = {
+                        val nextMuted = exoPlayer.volume > 0f
+                        exoPlayer.volume = if (nextMuted) 0f else 1f
+                        floatingIsMuted = nextMuted
+                    },
+                    onExpandToggle = viewModel::toggleFloatingPlayerExpanded,
+                    onLockToggle = viewModel::toggleFloatingPlayerLocked,
+                    onQualityChange = onQualityPicked,
+                    onDockToMainPlayer = { viewModel.setFloatingPlayerActive(false) },
+                    onClose = { viewModel.setFloatingPlayerActive(false) },
+                    videoSurfaceContent = {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(Color.Black),
+                        ) {
+                            ContentFrame(
+                                player = exoPlayer,
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = if (state.isCropped) ContentScale.Crop else ContentScale.Fit,
+                            )
+                        }
+                    },
+                )
+            }
             }
         }
 
@@ -582,116 +725,172 @@ private fun TopBroadcastHeader(
     onOpenWelcome: () -> Unit,
     onOpenCustomStream: () -> Unit,
 ) {
-    Column(
+    Surface(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        shape = MaterialTheme.shapes.large,
+        color = Color.Transparent,
+        border = BorderStroke(1.dp, AlooshGradients.GlassHairlineBorder),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(AlooshGradients.GlassCardSurface)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Surface(
-                    onClick = onOpenWelcome,
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
-                    modifier = Modifier
-                        .size(44.dp)
-                        .testTag("home_welcome_button"),
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Rounded.LiveTv,
-                            contentDescription = "واجهة التطبيق",
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(22.dp),
+                    Surface(
+                        onClick = onOpenWelcome,
+                        shape = MaterialTheme.shapes.medium,
+                        color = Color.Transparent,
+                        border = BorderStroke(1.2.dp, AlooshGradients.EmeraldCyanBorder),
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .testTag("home_welcome_button"),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(48.dp)
+                                .background(
+                                    Brush.linearGradient(
+                                        colors = listOf(
+                                            Color(0xFF0E2930),
+                                            Color(0xFF141E3A),
+                                        ),
+                                    ),
+                                ),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.LiveTv,
+                                contentDescription = "واجهة التطبيق",
+                                tint = PitchEmerald,
+                                modifier = Modifier.size(22.dp),
+                            )
+                        }
+                    }
+
+                    @kotlin.OptIn(ExperimentalLayoutApi::class)
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        FlowRow(
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            itemVerticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                                Text(
+                                    text = stringResource(R.string.app_name),
+                                    style = MaterialTheme.typography.titleLarge.copy(
+                                        fontWeight = FontWeight.Bold,
+                                        brush = Brush.horizontalGradient(
+                                            colors = listOf(
+                                                Color.White,
+                                                PitchEmerald,
+                                                FloodlightCyan,
+                                            ),
+                                        ),
+                                    ),
+                                    maxLines = 1,
+                                )
+                            }
+                            Surface(
+                                shape = CircleShape,
+                                color = Color.Transparent,
+                                border = BorderStroke(1.dp, PitchEmerald.copy(alpha = 0.45f)),
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .background(AlooshGradients.PrimaryCtaSubtle)
+                                        .padding(horizontal = 8.dp, vertical = 2.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(6.dp)
+                                            .background(PitchEmerald, CircleShape),
+                                    )
+                                    Text(
+                                        text = "$channelsCount قناة",
+                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                        color = PitchEmerald,
+                                    )
+                                }
+                            }
+                        }
+                        Text(
+                            text = stringResource(R.string.app_subtitle),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
 
-                @kotlin.OptIn(ExperimentalLayoutApi::class)
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    FlowRow(
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        itemVerticalAlignment = Alignment.CenterVertically,
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    IconButton(
+                        onClick = onOpenWelcome,
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .testTag("open_welcome_screen_button"),
                     ) {
-                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                            Text(
-                                text = stringResource(R.string.app_name),
-                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
-                                maxLines = 1,
-                            )
-                        }
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = MaterialTheme.colorScheme.primaryContainer,
+                        Icon(
+                            imageVector = Icons.Rounded.Home,
+                            contentDescription = "الواجهة الرئيسية",
+                            tint = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+
+                    Surface(
+                        onClick = onOpenCustomStream,
+                        shape = RoundedCornerShape(14.dp),
+                        color = Color.Transparent,
+                        border = BorderStroke(1.dp, AlooshGradients.EmeraldCyanBorder),
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("open_custom_m3u8_button"),
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .background(AlooshGradients.PrimaryCtaSubtle)
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
+                            Icon(
+                                imageVector = Icons.Rounded.AddLink,
+                                contentDescription = stringResource(R.string.custom_stream_button),
+                                tint = PitchEmerald,
+                                modifier = Modifier.size(18.dp),
+                            )
                             Text(
-                                text = "$channelsCount قناة",
-                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                text = "m3u8",
+                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                                color = Color.White,
                             )
                         }
                     }
-                    Text(
-                        text = stringResource(R.string.app_subtitle),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
                 }
             }
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                IconButton(
-                    onClick = onOpenWelcome,
-                    modifier = Modifier
-                        .minimumInteractiveComponentSize()
-                        .testTag("open_welcome_screen_button"),
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Home,
-                        contentDescription = "الواجهة الرئيسية",
-                    )
-                }
-
-                FilledTonalButton(
-                    onClick = onOpenCustomStream,
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-                    modifier = Modifier
-                        .heightIn(min = 48.dp)
-                        .testTag("open_custom_m3u8_button"),
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.AddLink,
-                        contentDescription = stringResource(R.string.custom_stream_button),
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Text(
-                        text = "m3u8",
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                }
-            }
+            DeveloperSocialStrip(
+                compact = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
-
-        DeveloperSocialStrip(
-            compact = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
     }
 }
 
@@ -700,15 +899,15 @@ private fun SyncStatusBanner(
     notice: String,
     isWarning: Boolean,
 ) {
-    val bgColor = if (isWarning) {
-        MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.55f)
+    val bgBrush = if (isWarning) {
+        AlooshGradients.AmberBadgeGradient
     } else {
-        MaterialTheme.colorScheme.surfaceVariant
+        AlooshGradients.GlassCardSurface
     }
     val borderColor = if (isWarning) {
-        MaterialTheme.colorScheme.tertiary.copy(alpha = 0.5f)
+        TrophyGold.copy(alpha = 0.55f)
     } else {
-        MaterialTheme.colorScheme.outlineVariant
+        FloodlightCyan.copy(alpha = 0.45f)
     }
 
     Surface(
@@ -716,18 +915,20 @@ private fun SyncStatusBanner(
             .fillMaxWidth()
             .testTag("sync_status_banner"),
         shape = MaterialTheme.shapes.small,
-        color = bgColor,
+        color = Color.Transparent,
         border = BorderStroke(1.dp, borderColor),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            modifier = Modifier
+                .background(bgBrush)
+                .padding(horizontal = 12.dp, vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Icon(
                 imageVector = Icons.Rounded.Sync,
                 contentDescription = null,
-                tint = if (isWarning) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
+                tint = if (isWarning) TrophyGold else FloodlightCyan,
                 modifier = Modifier.size(16.dp),
             )
             Text(
@@ -755,55 +956,138 @@ private fun PlayerSection(
     detectedVideoHeight: Int,
     detectedBitrateKbps: Int,
     isPlaybackRequested: Boolean,
+    isFloatingPlayerActive: Boolean,
     isCropped: Boolean,
     onSelectQuality: (StreamQuality) -> Unit,
     onStartPlayback: () -> Unit,
     onToggleFullscreen: () -> Unit,
+    onToggleFloatingPlayer: () -> Unit,
     onToggleCrop: () -> Unit,
     onRetryStream: () -> Unit,
     onAutoFallback: () -> Boolean,
     onEditStreamUrl: () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(16f / 9f)
+                .shadow(
+                    elevation = 18.dp,
+                    shape = MaterialTheme.shapes.large,
+                    ambientColor = PitchEmerald.copy(alpha = 0.25f),
+                    spotColor = FloodlightCyan.copy(alpha = 0.25f),
+                )
                 .clip(MaterialTheme.shapes.large),
             shape = MaterialTheme.shapes.large,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-            color = Color.Black,
+            border = BorderStroke(
+                width = if (isFloatingPlayerActive || isPlaybackRequested) 1.5.dp else 1.dp,
+                brush = if (isFloatingPlayerActive || isPlaybackRequested) {
+                    AlooshGradients.EmeraldCyanBorder
+                } else {
+                    AlooshGradients.GlassHairlineBorder
+                },
+            ),
+            color = if (isFloatingPlayerActive) PlayerDarkPalette.DeepObsidian else Color.Black,
         ) {
-            HlsVideoPlayer(
-                exoPlayer = exoPlayer,
-                displayTitle = displayTitle,
-                isLiveStream = isLiveStream,
-                activeServerLabel = activeServerLabel,
-                streamFormatLabel = streamFormatLabel,
-                selectedQuality = selectedQuality,
-                availableVideoHeights = availableVideoHeights,
-                isPlaybackRequested = isPlaybackRequested,
-                isFullscreen = false,
-                isCropped = isCropped,
-                onSelectQuality = onSelectQuality,
-                onStartPlayback = onStartPlayback,
-                onToggleFullscreen = onToggleFullscreen,
-                onToggleCrop = onToggleCrop,
-                onRetryStream = onRetryStream,
-                onAutoFallback = onAutoFallback,
-                onEditStreamUrl = onEditStreamUrl,
-                modifier = Modifier.fillMaxSize(),
-            )
+            if (isFloatingPlayerActive) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.linearGradient(
+                                colors = listOf(
+                                    Color(0xFF070C17),
+                                    Color(0xFF0D212D),
+                                    Color(0xFF131936),
+                                ),
+                            ),
+                        )
+                        .padding(16.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(54.dp)
+                                .clip(CircleShape)
+                                .background(AlooshGradients.PrimaryCtaSubtle),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.PictureInPictureAlt,
+                                contentDescription = null,
+                                tint = PitchEmerald,
+                                modifier = Modifier.size(28.dp),
+                            )
+                        }
+                        Text(
+                            text = "البث يعمل الآن في المشغل العائم",
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                            color = PlayerDarkPalette.TextPrimary,
+                        )
+                        Surface(
+                            onClick = onToggleFloatingPlayer,
+                            shape = RoundedCornerShape(14.dp),
+                            color = Color.Transparent,
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .testTag("dock_from_floating_button"),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .background(AlooshGradients.PrimaryCta)
+                                    .padding(horizontal = 18.dp, vertical = 12.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    text = "إرجاع للمشغل الرئيسي",
+                                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                                    color = MaterialTheme.colorScheme.onPrimary,
+                                )
+                            }
+                        }
+                    }
+                }
+            } else {
+                HlsVideoPlayer(
+                    exoPlayer = exoPlayer,
+                    displayTitle = displayTitle,
+                    isLiveStream = isLiveStream,
+                    activeServerLabel = activeServerLabel,
+                    streamFormatLabel = streamFormatLabel,
+                    selectedQuality = selectedQuality,
+                    availableVideoHeights = availableVideoHeights,
+                    isPlaybackRequested = isPlaybackRequested,
+                    isFullscreen = false,
+                    isCropped = isCropped,
+                    onSelectQuality = onSelectQuality,
+                    onStartPlayback = onStartPlayback,
+                    onToggleFullscreen = onToggleFullscreen,
+                    onToggleCrop = onToggleCrop,
+                    onRetryStream = onRetryStream,
+                    onAutoFallback = onAutoFallback,
+                    onEditStreamUrl = onEditStreamUrl,
+                    onToggleFloatingPlayer = onToggleFloatingPlayer,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
         }
 
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.medium,
-            color = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            color = Color.Transparent,
+            border = BorderStroke(1.dp, AlooshGradients.GlassHairlineBorder),
         ) {
             Column(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                modifier = Modifier
+                    .background(AlooshGradients.GlassCardSurface)
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Row(
@@ -814,14 +1098,22 @@ private fun PlayerSection(
                     Row(
                         modifier = Modifier.weight(1f),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Icon(
-                            imageVector = Icons.Rounded.LiveTv,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(18.dp),
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(28.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(AlooshGradients.PrimaryCtaSubtle),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.LiveTv,
+                                contentDescription = null,
+                                tint = PitchEmerald,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
                         Text(
                             text = displayTitle ?: stringResource(R.string.app_name),
                             style = MaterialTheme.typography.titleSmall,
@@ -839,15 +1131,24 @@ private fun PlayerSection(
                         detectedVideoHeight > 0 -> "الفعلي: ${detectedVideoHeight}p$bitrateHint"
                         else -> activeChannel?.groupLabel ?: streamFormatLabel
                     }
-                    Text(
-                        text = liveQualityText,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.secondary,
-                        maxLines = 1,
-                    )
+                    Surface(
+                        shape = CircleShape,
+                        color = Color.Transparent,
+                        border = BorderStroke(1.dp, FloodlightCyan.copy(alpha = 0.45f)),
+                    ) {
+                        Text(
+                            text = liveQualityText,
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                            color = FloodlightCyan,
+                            maxLines = 1,
+                            modifier = Modifier
+                                .background(FloodlightCyan.copy(alpha = 0.12f))
+                                .padding(horizontal = 9.dp, vertical = 4.dp),
+                        )
+                    }
                 }
 
-                // Real HLS resolution selector chips: Auto / 1080 / 720 / 420 / 360 / 240
+                // Real HLS resolution selector pills: Auto / 1080 / 720 / 420 / 360 / 240
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -861,36 +1162,56 @@ private fun PlayerSection(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     StreamQuality.entries.forEach { quality ->
+                        val isSelected = selectedQuality == quality
                         val isLowTier = quality in listOf(
                             StreamQuality.P420,
                             StreamQuality.P360,
                             StreamQuality.P240,
                         )
-                        FilterChip(
-                            selected = selectedQuality == quality,
+                        val pillBrush = when {
+                            isSelected && isLowTier -> Brush.horizontalGradient(
+                                listOf(TrophyGold, Color(0xFFFF8F00)),
+                            )
+                            isSelected -> AlooshGradients.PrimaryCta
+                            else -> Brush.horizontalGradient(
+                                listOf(
+                                    Color.White.copy(alpha = 0.05f),
+                                    Color.White.copy(alpha = 0.03f),
+                                ),
+                            )
+                        }
+                        val pillBorder = when {
+                            isSelected && isLowTier -> BorderStroke(1.dp, TrophyGold)
+                            isSelected -> BorderStroke(1.dp, PitchEmerald)
+                            else -> BorderStroke(1.dp, Color.White.copy(alpha = 0.12f))
+                        }
+
+                        Surface(
                             onClick = { onSelectQuality(quality) },
-                            label = {
-                                Text(
-                                    text = quality.shortLabel,
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                )
-                            },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = if (isLowTier) {
-                                    MaterialTheme.colorScheme.tertiaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.primaryContainer
-                                },
-                                selectedLabelColor = if (isLowTier) {
-                                    MaterialTheme.colorScheme.onTertiaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                },
-                            ),
+                            shape = RoundedCornerShape(10.dp),
+                            color = Color.Transparent,
+                            border = pillBorder,
                             modifier = Modifier
                                 .minimumInteractiveComponentSize()
                                 .testTag("player_bar_quality_${quality.name.lowercase()}"),
-                        )
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .background(pillBrush)
+                                    .padding(horizontal = 12.dp, vertical = 7.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    text = quality.shortLabel,
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = if (isSelected) {
+                                        MaterialTheme.colorScheme.onPrimary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurface
+                                    },
+                                )
+                            }
+                        }
                     }
                 }
 
@@ -898,7 +1219,7 @@ private fun PlayerSection(
                     Text(
                         text = "تنبيه: هذا الرابط يبث بدقة واحدة فقط (${availableVideoHeights.first()}p) من المصدر ولا يوفر دقات أقل.",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.tertiary,
+                        color = TrophyGold,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -952,6 +1273,14 @@ private fun findBestVideoTrackForQuality(
 
     // 4. Fallback to closest available track above target
     return candidates.minWithOrNull(compareBy<VideoTrackCandidate> { abs(it.height - target) }.thenBy { it.bitrate })
+}
+
+private fun formatDurationMmSs(durationMs: Long): String {
+    if (durationMs <= 0L) return "00:00"
+    val totalSeconds = durationMs / 1000L
+    val minutes = totalSeconds / 60L
+    val seconds = totalSeconds % 60L
+    return String.format("%02d:%02d", minutes, seconds)
 }
 
 

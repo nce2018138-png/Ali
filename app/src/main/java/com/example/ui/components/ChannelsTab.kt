@@ -33,10 +33,7 @@ import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.LiveTv
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -44,6 +41,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -53,6 +51,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -69,6 +68,12 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.model.ChannelGroup
 import com.example.model.SportsChannel
+import com.example.ui.theme.AlooshGradients
+import com.example.ui.theme.AuroraViolet
+import com.example.ui.theme.FloodlightCyan
+import com.example.ui.theme.PitchEmerald
+import com.example.ui.theme.StadiumSurface
+import com.example.ui.theme.StadiumSurfaceVariant
 
 @Composable
 fun ChannelsSection(
@@ -99,13 +104,23 @@ fun ChannelsSection(
             .fillMaxSize()
             .testTag("channels_list"),
         verticalArrangement = Arrangement.spacedBy(10.dp),
-        contentPadding = PaddingValues(bottom = 16.dp),
+        contentPadding = PaddingValues(bottom = 18.dp),
     ) {
         // 1. Featured beIN SPORTS 1 Hero Showcase
         item(key = "bein_hero_card") {
             BeinSportsHeroCard(
                 channelsCount = allChannelsCount,
                 onPlayBein1 = onPlayBein1Quick,
+            )
+        }
+
+        // 1b. Star Players Horizontal Gallery
+        item(key = "star_players_strip") {
+            StarPlayersShowcaseSection(
+                title = "نجوم الملاعب العالمية",
+                cardWidth = 104.dp,
+                cardHeight = 138.dp,
+                onPlayerClick = { onPlayBein1Quick() },
             )
         }
 
@@ -136,6 +151,7 @@ fun ChannelsSection(
                     Icon(
                         imageVector = Icons.Rounded.Search,
                         contentDescription = "بحث",
+                        tint = FloodlightCyan,
                     )
                 },
                 trailingIcon = {
@@ -154,6 +170,12 @@ fun ChannelsSection(
                 placeholder = {
                     Text("ابحث في القنوات ($allChannelsCount)...")
                 },
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = StadiumSurfaceVariant.copy(alpha = 0.72f),
+                    unfocusedContainerColor = StadiumSurface.copy(alpha = 0.85f),
+                    focusedBorderColor = PitchEmerald,
+                    unfocusedBorderColor = Color.White.copy(alpha = 0.14f),
+                ),
                 shape = MaterialTheme.shapes.medium,
             )
         }
@@ -203,12 +225,13 @@ fun ChannelsSection(
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    color = Color.Transparent,
+                    border = BorderStroke(1.dp, AlooshGradients.GlassHairlineBorder),
                 ) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .background(AlooshGradients.GlassCardSurface)
                             .padding(24.dp),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -238,41 +261,31 @@ private fun BeinSportsHeroCard(
     channelsCount: Int,
     onPlayBein1: () -> Unit,
 ) {
-    val beinPurple = Color(0xFF7C3AED)
     Surface(
         modifier = Modifier
             .fillMaxWidth()
+            .shadow(
+                elevation = 14.dp,
+                shape = MaterialTheme.shapes.large,
+                ambientColor = AuroraViolet.copy(alpha = 0.28f),
+                spotColor = PitchEmerald.copy(alpha = 0.22f),
+            )
             .testTag("bein_hero_card"),
         shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(
-            1.dp,
-            Brush.horizontalGradient(
-                listOf(
-                    beinPurple.copy(alpha = 0.7f),
-                    MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
-                ),
-            ),
-        ),
+        color = Color.Transparent,
+        border = BorderStroke(1.2.dp, AlooshGradients.BeinHeroBorder),
     ) {
         Row(
             modifier = Modifier
-                .background(
-                    Brush.horizontalGradient(
-                        listOf(
-                            beinPurple.copy(alpha = 0.2f),
-                            MaterialTheme.colorScheme.surface,
-                        ),
-                    ),
-                )
+                .background(AlooshGradients.BeinHeroSurface)
                 .padding(14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Surface(
-                shape = RoundedCornerShape(14.dp),
-                border = BorderStroke(1.dp, beinPurple.copy(alpha = 0.65f)),
-                modifier = Modifier.size(68.dp),
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.5.dp, AlooshGradients.BeinHeroBorder),
+                modifier = Modifier.size(70.dp),
             ) {
                 Image(
                     painter = painterResource(id = R.drawable.img_bein_sports_1_1797091757025),
@@ -295,28 +308,45 @@ private fun BeinSportsHeroCard(
                 Text(
                     text = "$channelsCount قناة جاهزة للبث المباشر",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = Color(0xFFCBD5E1),
                     maxLines = 1,
                 )
             }
 
-            FilledTonalButton(
+            Surface(
                 onClick = onPlayBein1,
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                shape = RoundedCornerShape(14.dp),
+                color = Color.Transparent,
                 modifier = Modifier
                     .heightIn(min = 48.dp)
+                    .shadow(
+                        elevation = 10.dp,
+                        shape = RoundedCornerShape(14.dp),
+                        ambientColor = PitchEmerald.copy(alpha = 0.35f),
+                        spotColor = FloodlightCyan.copy(alpha = 0.35f),
+                    )
+                    .clip(RoundedCornerShape(14.dp))
                     .testTag("quick_play_bein1_button"),
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.PlayArrow,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                )
-                Spacer(Modifier.width(4.dp))
-                Text(
-                    text = "beIN 1",
-                    style = MaterialTheme.typography.labelLarge,
-                )
+                Row(
+                    modifier = Modifier
+                        .background(AlooshGradients.PrimaryCta)
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.PlayArrow,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Text(
+                        text = "beIN 1",
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onPrimary,
+                    )
+                }
             }
         }
     }
@@ -338,11 +368,13 @@ private fun AddM3uLinkCard(
             .fillMaxWidth()
             .testTag("add_m3u_card"),
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        color = Color.Transparent,
+        border = BorderStroke(1.dp, AlooshGradients.GlassHairlineBorder),
     ) {
         Column(
-            modifier = Modifier.padding(14.dp),
+            modifier = Modifier
+                .background(AlooshGradients.GlassCardSurface)
+                .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(
@@ -354,12 +386,20 @@ private fun AddM3uLinkCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Link,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(20.dp),
-                    )
+                    Box(
+                        modifier = Modifier
+                            .size(30.dp)
+                            .clip(RoundedCornerShape(9.dp))
+                            .background(AlooshGradients.PrimaryCtaSubtle),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Link,
+                            contentDescription = null,
+                            tint = PitchEmerald,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
                     Text(
                         text = "إضافة قنوات من رابط M3U",
                         style = MaterialTheme.typography.titleSmall,
@@ -409,6 +449,12 @@ private fun AddM3uLinkCard(
                             }
                         }
                     },
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = StadiumSurfaceVariant.copy(alpha = 0.65f),
+                        unfocusedContainerColor = StadiumSurface.copy(alpha = 0.72f),
+                        focusedBorderColor = FloodlightCyan,
+                        unfocusedBorderColor = Color.White.copy(alpha = 0.14f),
+                    ),
                     isError = errorMessage != null,
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Uri,
@@ -431,41 +477,52 @@ private fun AddM3uLinkCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Button(
-                    onClick = onSubmitUrl,
-                    enabled = !isImporting,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                    ),
+                Surface(
+                    onClick = { if (!isImporting) onSubmitUrl() },
+                    shape = RoundedCornerShape(14.dp),
+                    color = Color.Transparent,
                     modifier = Modifier
                         .weight(1.3f)
                         .heightIn(min = 48.dp)
+                        .clip(RoundedCornerShape(14.dp))
                         .testTag("inline_add_m3u_button"),
                 ) {
-                    if (isImporting) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(18.dp),
-                            strokeWidth = 2.dp,
+                    Row(
+                        modifier = Modifier
+                            .background(AlooshGradients.PrimaryCta)
+                            .padding(horizontal = 12.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center,
+                    ) {
+                        if (isImporting) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(18.dp),
+                                strokeWidth = 2.dp,
+                                color = MaterialTheme.colorScheme.onPrimary,
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Rounded.Add,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimary,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(R.string.add_channels_from_m3u),
+                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.onPrimary,
-                        )
-                    } else {
-                        Icon(
-                            imageVector = Icons.Rounded.Add,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = stringResource(R.string.add_channels_from_m3u),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
                 }
 
                 OutlinedButton(
                     onClick = onImportFile,
+                    shape = RoundedCornerShape(14.dp),
+                    border = BorderStroke(1.dp, AlooshGradients.GlassHairlineBorder),
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 48.dp)
@@ -475,12 +532,14 @@ private fun AddM3uLinkCard(
                     Icon(
                         imageVector = Icons.Rounded.FolderOpen,
                         contentDescription = stringResource(R.string.import_m3u_file),
+                        tint = FloodlightCyan,
                         modifier = Modifier.size(18.dp),
                     )
                     Spacer(Modifier.width(6.dp))
                     Text(
                         text = stringResource(R.string.import_m3u_file),
                         style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -498,45 +557,78 @@ private fun ChannelCard(
     onEditClick: () -> Unit,
 ) {
     val accent = Color(channel.group.accentHex)
-    val borderColor = if (isActive) {
-        MaterialTheme.colorScheme.primary
+    val cardBorder = if (isActive) {
+        BorderStroke(1.5.dp, AlooshGradients.EmeraldCyanBorder)
     } else {
-        MaterialTheme.colorScheme.outlineVariant
+        BorderStroke(1.dp, AlooshGradients.GlassHairlineBorder)
+    }
+    val cardSurfaceBrush = if (isActive) {
+        AlooshGradients.ActiveChannelSurface
+    } else {
+        AlooshGradients.GlassCardSurface
     }
 
     Surface(
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
+            .then(
+                if (isActive) {
+                    Modifier.shadow(
+                        elevation = 12.dp,
+                        shape = MaterialTheme.shapes.medium,
+                        ambientColor = PitchEmerald.copy(alpha = 0.25f),
+                        spotColor = FloodlightCyan.copy(alpha = 0.25f),
+                    )
+                } else {
+                    Modifier
+                },
+            )
             .testTag("channel_card_${channel.id}"),
         shape = MaterialTheme.shapes.medium,
-        color = if (isActive) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface,
-        border = BorderStroke(if (isActive) 1.5.dp else 1.dp, borderColor),
+        color = Color.Transparent,
+        border = cardBorder,
     ) {
         Row(
-            modifier = Modifier.padding(12.dp),
+            modifier = Modifier
+                .background(cardSurfaceBrush)
+                .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            ChannelLogoBadge(channel = channel)
+            ChannelLogoBadge(channel = channel, isActive = isActive)
 
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Text(
-                    text = channel.name,
-                    style = MaterialTheme.typography.titleSmall,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(
+                        text = channel.name,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = if (isActive) Color.White else MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (isActive) {
+                        Box(
+                            modifier = Modifier
+                                .size(7.dp)
+                                .background(PitchEmerald, CircleShape),
+                        )
+                    }
+                }
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Surface(
                         shape = MaterialTheme.shapes.small,
-                        color = accent.copy(alpha = 0.14f),
+                        color = accent.copy(alpha = 0.16f),
                     ) {
                         Text(
                             text = channel.groupLabel,
@@ -547,12 +639,14 @@ private fun ChannelCard(
                     }
 
                     Text(
-                        text = channel.streamFormatBadge,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (channel.hasPlayableStream) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
+                        text = if (isActive) "قيد التشغيل الآن" else channel.streamFormatBadge,
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontWeight = if (isActive) FontWeight.Bold else FontWeight.Medium,
+                        ),
+                        color = when {
+                            isActive -> PitchEmerald
+                            channel.hasPlayableStream -> FloodlightCyan
+                            else -> MaterialTheme.colorScheme.onSurfaceVariant
                         },
                     )
                 }
@@ -571,37 +665,47 @@ private fun ChannelCard(
                 )
             }
 
-            Surface(
-                shape = CircleShape,
-                color = if (channel.hasPlayableStream) {
-                    MaterialTheme.colorScheme.primaryContainer
-                } else {
-                    MaterialTheme.colorScheme.surfaceVariant
-                },
-                modifier = Modifier.size(40.dp),
+            Box(
+                modifier = Modifier
+                    .size(42.dp)
+                    .clip(CircleShape)
+                    .background(
+                        when {
+                            isActive -> AlooshGradients.PrimaryCta
+                            channel.hasPlayableStream -> AlooshGradients.PrimaryCtaSubtle
+                            else -> Brush.linearGradient(
+                                listOf(
+                                    Color.White.copy(alpha = 0.08f),
+                                    Color.White.copy(alpha = 0.04f),
+                                ),
+                            )
+                        },
+                    ),
+                contentAlignment = Alignment.Center,
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = if (channel.hasPlayableStream) Icons.Rounded.PlayArrow else Icons.Rounded.Link,
-                        contentDescription = if (channel.hasPlayableStream) {
-                            stringResource(R.string.watch_live)
-                        } else {
-                            stringResource(R.string.assign_stream_link)
-                        },
-                        tint = if (channel.hasPlayableStream) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                    )
-                }
+                Icon(
+                    imageVector = if (channel.hasPlayableStream) Icons.Rounded.PlayArrow else Icons.Rounded.Link,
+                    contentDescription = if (channel.hasPlayableStream) {
+                        stringResource(R.string.watch_live)
+                    } else {
+                        stringResource(R.string.assign_stream_link)
+                    },
+                    tint = when {
+                        isActive -> MaterialTheme.colorScheme.onPrimary
+                        channel.hasPlayableStream -> PitchEmerald
+                        else -> MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                )
             }
         }
     }
 }
 
 @Composable
-private fun ChannelLogoBadge(channel: SportsChannel) {
+private fun ChannelLogoBadge(
+    channel: SportsChannel,
+    isActive: Boolean,
+) {
     val nameLower = channel.name.lowercase()
     val channelNumber = Regex("""\b(\d+)\b""").find(channel.name)?.groupValues?.get(1)
     val isBein1 = nameLower == "bein sports 1" || channel.id.equals("bein1", ignoreCase = true)
@@ -609,12 +713,15 @@ private fun ChannelLogoBadge(channel: SportsChannel) {
     val isPremierSports = "premier" in nameLower
 
     Surface(
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(14.dp),
         color = MaterialTheme.colorScheme.surfaceVariant,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        border = BorderStroke(
+            width = if (isActive) 1.5.dp else 1.dp,
+            brush = if (isActive) AlooshGradients.EmeraldCyanBorder else AlooshGradients.GlassHairlineBorder,
+        ),
         modifier = Modifier
-            .size(54.dp)
-            .clip(RoundedCornerShape(12.dp)),
+            .size(56.dp)
+            .clip(RoundedCornerShape(14.dp)),
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             when {
@@ -642,19 +749,22 @@ private fun ChannelLogoBadge(channel: SportsChannel) {
                         modifier = Modifier.fillMaxSize(),
                     )
                     if (channelNumber != null) {
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = Color(0xFF7C3AED),
-                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.8f)),
+                        Box(
                             modifier = Modifier
                                 .align(Alignment.BottomEnd)
-                                .padding(3.dp),
+                                .padding(3.dp)
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(
+                                    Brush.horizontalGradient(
+                                        listOf(AuroraViolet, Color(0xFF4F46E5)),
+                                    ),
+                                )
+                                .padding(horizontal = 5.dp, vertical = 1.dp),
                         ) {
                             Text(
                                 text = channelNumber,
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                                 color = Color.White,
-                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
                             )
                         }
                     }
@@ -666,7 +776,7 @@ private fun ChannelLogoBadge(channel: SportsChannel) {
                             .background(
                                 Brush.linearGradient(
                                     listOf(
-                                        Color(channel.group.accentHex).copy(alpha = 0.25f),
+                                        Color(channel.group.accentHex).copy(alpha = 0.28f),
                                         MaterialTheme.colorScheme.surfaceVariant,
                                     ),
                                 ),
